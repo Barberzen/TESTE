@@ -232,7 +232,7 @@
           <div class="space-y-4">
             <div>
               <label for="quick-service" class="block text-xs font-semibold text-gray-300 mb-1.5">Alege pachetul</label>
-              <select id="quick-service" onchange="updateQuickSummary(); renderSiteSlotOptions(null);" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
+              <select id="quick-service" onchange="onQuickServiceChange()" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
                 <option value="basic">Basic — 35 lei (20 min • Tuns clasic)</option>
                 <option value="modern" selected>Modern — 50 lei (30 min • Skin Fade & Styling)</option>
                 <option value="premium">Premium — 75 lei (40 min • Tuns + Masaj & Styling)</option>
@@ -564,10 +564,9 @@
       <!-- SELECTOR ORĂ -->
       <div>
         <label for="site-booking-time" class="block text-[11px] text-gray-300 mb-1">Ora liberă (din 20 în 20 min)</label>
-        <select id="site-booking-time" onchange="recomputeSiteSlotsKeepSelection()" class="bz-select w-full px-3.5 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#D49A5A]"></select>
+        <select id="site-booking-time" onchange="onSiteTimeSelectChange()" class="bz-select w-full px-3.5 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#D49A5A]"></select>
       </div>
 
-      <!-- MESAJ CONFIRMAre PERSISTENT -->
       <div id="site-booking-success-banner" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/50 p-3.5 text-xs text-emerald-300 font-bold leading-relaxed">
         PROGRAMAREA DVA A FOST EFECTUATA CU SUCCES
       </div>
@@ -599,7 +598,6 @@
         )
       : null;
 
-    // PROGRAMUL DE LUCRU (0 = Duminică, 1 = Luni, ..., 6 = Sâmbătă)
     const WORK_SCHEDULE = {
       0: { start: "10:00", end: "18:00" },
       1: null,
@@ -657,11 +655,16 @@
       const firstOpen = SITE_DAYS.findIndex((x) => !x.closed);
       return firstOpen >= 0 ? firstOpen : 0;
     })();
+    let selectedSiteSlot = null;
     let siteDayBookings = [];
+    let isUpdatingSiteSelect = false;
 
     function timeToMinutes(hhmm) {
-      const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
-      return h * 60 + m;
+      if (!hhmm || typeof hhmm !== "string") return 0;
+      const parts = hhmm.split(":");
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      return (Number.isNaN(h) ? 0 : h) * 60 + (Number.isNaN(m) ? 0 : m);
     }
 
     function minutesToTime(totalMin) {
@@ -670,9 +673,7 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    // Construiește orele din 20 în 20 min; când se selectează o oră (ex. 10:00 cu Ultimate 50 min),
-    // orele următoare în continuare pornesc din 10:50, apoi din 20 în 20 de minute (11:10, 11:30...).
-    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings, selectedStartSlot) {
+    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings, anchorSlot) {
       const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
       const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
       const schedule = WORK_SCHEDULE[dayOfWeek];
@@ -688,33 +689,40 @@
         return { start: bStart, end: bStart + bDur };
       });
 
-      const baseSlots = [];
+      const gridSlots = [];
       for (let t = workStartMin; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
         const endT = t + serviceDuration;
         const overlaps = busyIntervals.some((iv) => t < iv.end && endT > iv.start);
-        if (!overlaps) baseSlots.push(t);
+        if (!overlaps) gridSlots.push(t);
       }
 
-      if (!selectedStartSlot || !baseSlots.includes(timeToMinutes(selectedStartSlot))) {
-        return baseSlots.map(minutesToTime);
+      if (!anchorSlot) {
+        return gridSlots.map(minutesToTime);
       }
 
-      const selStart = timeToMinutes(selectedStartSlot);
-      const selEnd = selStart + serviceDuration;
-
-      const beforeSel = baseSlots.filter((t) => t < selStart);
-      const afterSel = [];
-      if (selEnd + serviceDuration <= workEndMin) {
-        const overlapsFirst = busyIntervals.some((iv) => selEnd < iv.end && (selEnd + serviceDuration) > iv.start);
-        if (!overlapsFirst) afterSel.push(selEnd);
+      const anchorMin = timeToMinutes(anchorSlot);
+      if (!gridSlots.includes(anchorMin)) {
+        return gridSlots.map(minutesToTime);
       }
-      for (let t = selEnd + SLOT_STEP_MIN; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
+
+      const endAfterAnchor = anchorMin + serviceDuration;
+      const beforeAnchor = gridSlots.filter((t) => t < anchorMin);
+      const afterAnchor = [];
+
+      if (endAfterAnchor + serviceDuration <= workEndMin) {
+        const overlapsAtEnd = busyIntervals.some((iv) => endAfterAnchor < iv.end && (endAfterAnchor + serviceDuration) > iv.start);
+        if (!overlapsAtEnd) afterAnchor.push(endAfterAnchor);
+      }
+
+      for (let t = endAfterAnchor + SLOT_STEP_MIN; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
         const endT = t + serviceDuration;
         const overlaps = busyIntervals.some((iv) => t < iv.end && endT > iv.start);
-        if (!overlaps) afterSel.push(t);
+        if (!overlaps && !afterAnchor.includes(t)) {
+          afterAnchor.push(t);
+        }
       }
 
-      return [...beforeSel, selStart, ...afterSel].map(minutesToTime);
+      return [...beforeAnchor, anchorMin, ...afterAnchor].map(minutesToTime);
     }
 
     function scrollSiteDays(delta) {
@@ -783,41 +791,61 @@
       }).join("");
     }
 
-    function renderSiteSlotOptions(chosenSlot) {
-      const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
-      const sel = document.getElementById("site-booking-time");
-      const msg = document.getElementById("site-booking-msg");
-      if (!activeDay || !sel) return;
+    function syncSiteSlotDropdown() {
+      if (isUpdatingSiteSelect) return;
+      isUpdatingSiteSelect = true;
 
-      if (activeDay.closed) {
-        sel.innerHTML = `<option value="">Salonul este închis în această zi</option>`;
-        if (msg) msg.textContent = "Alege o zi marcată ca deschisă din chenarul de mai sus.";
-        return;
+      try {
+        const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
+        const sel = document.getElementById("site-booking-time");
+        const msg = document.getElementById("site-booking-msg");
+        if (!activeDay || !sel) return;
+
+        if (activeDay.closed) {
+          selectedSiteSlot = null;
+          sel.innerHTML = `<option value="">Salonul este închis în această zi</option>`;
+          if (msg) msg.textContent = "Alege o zi marcată ca deschisă din chenarul de mai sus.";
+          return;
+        }
+
+        const pkg = getSelectedPackage();
+        const free = getAvailableSlotsForDate(activeDay.isoDate, pkg.duration, siteDayBookings, selectedSiteSlot);
+        if (!free.length) {
+          selectedSiteSlot = null;
+          sel.innerHTML = `<option value="">Nu mai sunt ore disponibile</option>`;
+          if (msg) msg.textContent = "Nu mai sunt intervale libere pentru durata acestui pachet în ziua selectată.";
+          return;
+        }
+
+        if (!free.includes(selectedSiteSlot)) {
+          selectedSiteSlot = free[0];
+        }
+
+        if (msg) msg.textContent = "";
+        sel.innerHTML = free.map((s) => `<option value="${s}">${s}</option>`).join("");
+        sel.value = selectedSiteSlot;
+      } finally {
+        isUpdatingSiteSelect = false;
       }
-
-      const pkg = getSelectedPackage();
-      const free = getAvailableSlotsForDate(activeDay.isoDate, pkg.duration, siteDayBookings, chosenSlot);
-      if (!free.length) {
-        sel.innerHTML = `<option value="">Nu mai sunt ore disponibile</option>`;
-        if (msg) msg.textContent = "Nu mai sunt intervale libere pentru durata acestui pachet în ziua selectată.";
-        return;
-      }
-
-      if (msg) msg.textContent = "";
-      const activeVal = free.includes(chosenSlot) ? chosenSlot : free[0];
-      sel.innerHTML = free.map((s) => `<option value="${s}" ${s === activeVal ? "selected" : ""}>${s}</option>`).join("");
     }
 
-    function recomputeSiteSlotsKeepSelection() {
+    function onSiteTimeSelectChange() {
+      if (isUpdatingSiteSelect) return;
       const sel = document.getElementById("site-booking-time");
-      const currentVal = sel ? sel.value : null;
-      renderSiteSlotOptions(currentVal);
+      selectedSiteSlot = sel ? sel.value : null;
+      syncSiteSlotDropdown();
+    }
+
+    function onQuickServiceChange() {
+      updateQuickSummary();
+      syncSiteSlotDropdown();
     }
 
     async function selectSiteDay(idx) {
       const dayObj = SITE_DAYS[idx];
       if (!dayObj || dayObj.closed) return;
       selectedSiteDayIndex = idx;
+      selectedSiteSlot = null;
       renderSiteDaysStrip();
       await loadSiteBookedSlots();
     }
@@ -861,9 +889,7 @@
           .neq("status", "cancelled");
         siteDayBookings = data || [];
       }
-
-      const sel = document.getElementById("site-booking-time");
-      renderSiteSlotOptions(sel ? sel.value : null);
+      syncSiteSlotDropdown();
     }
 
     function openBookingModal() {
