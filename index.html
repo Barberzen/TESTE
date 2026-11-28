@@ -6,6 +6,7 @@
   <title>BarberZen • Frizerie & Grooming în București (Colentina / Doamna Ghica)</title>
   <meta name="description" content="Precizie la fiecare detaliu, fără grabă. BarberZen pe Strada Silvia nr. 9, București. Programează-te online pentru Basic, Modern, Premium sau Ultimate." />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -239,7 +240,7 @@
           <div class="space-y-4">
             <div>
               <label for="quick-service" class="block text-xs font-semibold text-gray-300 mb-1.5">Alege pachetul</label>
-              <select id="quick-service" onchange="updateQuickSummary()" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
+              <select id="quick-service" onchange="updateQuickSummary(); loadSiteBookedSlots();" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
                 <option value="basic">Basic — 35 lei (20 min • Tuns clasic)</option>
                 <option value="modern" selected>Modern — 50 lei (30 min • Skin Fade & Styling)</option>
                 <option value="premium">Premium — 75 lei (40 min • Tuns + Masaj & Styling)</option>
@@ -271,7 +272,7 @@
             </button>
 
             <p class="text-[11px] text-center text-gray-400">
-              Confirmare instantă online • Fără plată în avans
+              Confirmare instantă pe email • Calendar sincronizat automat
             </p>
           </div>
         </div>
@@ -626,36 +627,87 @@
 
       <div class="bz-glass rounded-3xl p-7 space-y-4">
         <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#2DD4BF]">Rezervare Directă</span>
-        <h3 class="text-2xl font-bold text-white">Alege ora pe TidyCal</h3>
-        <p class="text-sm text-gray-400">Selectezi pachetul, ziua și intervalul orar direct în calendar.</p>
+        <h3 class="text-2xl font-bold text-white">Alege data și ora liberă</h3>
+        <p class="text-sm text-gray-400">Completezi numele, telefonul și emailul, iar programarea intră direct în calendar și primești confirmare pe email.</p>
         <button type="button" onclick="openBookingModal()" class="btn-copper w-full py-4 rounded-2xl text-sm cursor-pointer">
-          Deschide calendarul de programări →
+          Deschide formularul de programare →
         </button>
       </div>
     </div>
   </section>
 
-  <!-- ================= MODAL PROGRAMARE ================= -->
+  <!-- ================= MODAL PROGRAMARE (PASUL 4 - SUPABASE) ================= -->
   <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bz-glass-copper rounded-3xl max-w-md w-full p-6 space-y-4">
+    <div class="bz-glass-copper rounded-3xl max-w-md w-full p-6 space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="modal-title" class="text-xl font-bold text-white">Programare BarberZen</h3>
         <button type="button" onclick="closeBookingModal()" class="w-9 h-9 rounded-full bg-white/[0.07] text-gray-200 font-bold cursor-pointer">✕</button>
       </div>
-      <p id="modal-subtitle" class="text-xs text-gray-300">Pachet selectat: Modern (50 lei • 30 min)</p>
-      <a id="modal-tidycal-link" href="https://tidycal.com/barberzenoficial/30" target="_blank" rel="noopener noreferrer" class="btn-copper w-full py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
-        <span>Continuă spre TidyCal</span>
+      <p id="modal-subtitle" class="text-xs text-[#D49A5A] font-semibold">Pachet selectat: Modern (50 lei • 30 min)</p>
+
+      <input id="site-client-name" type="text" placeholder="Numele și prenumele tău *" class="w-full px-4 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-sm text-white focus:outline-none focus:border-[#D49A5A]" />
+      <input id="site-client-phone" type="tel" placeholder="Număr de telefon (ex: 0722123456) *" class="w-full px-4 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-sm text-white focus:outline-none focus:border-[#D49A5A]" />
+      <input id="site-client-email" type="email" placeholder="Adresa de email (pentru confirmare) *" class="w-full px-4 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-sm text-white focus:outline-none focus:border-[#D49A5A]" />
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="site-booking-date" class="block text-[11px] text-gray-300 mb-1">Data</label>
+          <input id="site-booking-date" type="date" onchange="loadSiteBookedSlots()" class="w-full px-3 py-2.5 rounded-xl bg-[#0D0F14] border border-white/15 text-xs text-white focus:outline-none focus:border-[#D49A5A]" />
+        </div>
+        <div>
+          <label for="site-booking-time" class="block text-[11px] text-gray-300 mb-1">Ora liberă</label>
+          <select id="site-booking-time" class="bz-select w-full px-3 py-2.5 rounded-xl bg-[#0D0F14] border border-white/15 text-xs text-white focus:outline-none focus:border-[#D49A5A]"></select>
+        </div>
+      </div>
+
+      <p id="site-booking-msg" class="text-xs text-[#2DD4BF] min-h-[16px]"></p>
+
+      <button id="site-submit-booking-btn" type="button" onclick="submitSiteBooking()" class="btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">
+        Confirmă programarea
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL SOLICITARE ABONAMENT ================= -->
+  <div id="subscription-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bz-glass-copper rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="sub-modal-title" class="text-xl font-bold text-white">Solicitare Abonament</h3>
+        <button type="button" onclick="closeSubscriptionModal()" class="w-9 h-9 rounded-full bg-white/[0.07] text-gray-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <p id="sub-modal-subtitle" class="text-xs text-gray-300"></p>
+      <a id="sub-modal-wa-link" href="https://wa.me/40728510009" target="_blank" rel="noopener noreferrer" class="btn-copper w-full py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
+        <span>Continuă pe WhatsApp</span>
         <span>↗</span>
       </a>
     </div>
   </div>
 
   <script>
+    const SITE_SB = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(
+          "https://vietdqcdjvkzuvzgzulw.supabase.co",
+          "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V"
+        )
+      : null;
+
+    // PROGRAMUL DE LUCRU (0 = Duminică, 1 = Luni, ..., 6 = Sâmbătă)
+    const WORK_SCHEDULE = {
+      0: { start: "10:00", end: "18:00" },
+      1: null,
+      2: null,
+      3: { start: "10:00", end: "21:00" },
+      4: { start: "10:00", end: "21:00" },
+      5: { start: "10:00", end: "21:00" },
+      6: { start: "10:00", end: "21:00" }
+    };
+    const SLOT_STEP_MIN = 30;
+
     const PACKAGES_MAP = {
-      basic: { label: "Basic — 35 lei (20 min)", duration: "Durată: 20 min • Str. Silvia nr. 9", price: "35 lei", url: "https://tidycal.com/barberzenoficial/20" },
-      modern: { label: "Modern — 50 lei (30 min)", duration: "Durată: 30 min • Str. Silvia nr. 9", price: "50 lei", url: "https://tidycal.com/barberzenoficial/30" },
-      premium: { label: "Premium — 75 lei (40 min)", duration: "Durată: 40 min • Str. Silvia nr. 9", price: "75 lei", url: "https://tidycal.com/barberzenoficial/40" },
-      ultimate: { label: "Ultimate — 100 lei (50 min)", duration: "Durată: 50 min • Str. Silvia nr. 9", price: "100 lei", url: "https://tidycal.com/barberzenoficial/50" }
+      basic: { name: "Basic", price: 35, duration: 20, label: "Basic — 35 lei (20 min)", durationText: "Durată: 20 min • Str. Silvia nr. 9" },
+      modern: { name: "Modern", price: 50, duration: 30, label: "Modern — 50 lei (30 min)", durationText: "Durată: 30 min • Str. Silvia nr. 9" },
+      premium: { name: "Premium", price: 75, duration: 40, label: "Premium — 75 lei (40 min)", durationText: "Durată: 40 min • Str. Silvia nr. 9" },
+      ultimate: { name: "Ultimate", price: 100, duration: 50, label: "Ultimate — 100 lei (50 min)", durationText: "Durată: 50 min • Str. Silvia nr. 9" }
     };
 
     const LOOKBOOK_ITEMS = [
@@ -666,6 +718,44 @@
       { id: 5, title: "Tuns Clasic din Foarfecă", category: "classic", pkg: "basic", tag: "Basic • 35 lei" },
       { id: 6, title: "Fade + Spălat & Styling", category: "beard", pkg: "premium", tag: "Premium • 75 lei" }
     ];
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings) {
+      const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
+      const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
+      const schedule = WORK_SCHEDULE[dayOfWeek];
+      if (!schedule) return [];
+
+      const workStartMin = timeToMinutes(schedule.start);
+      const workEndMin = timeToMinutes(schedule.end);
+      const serviceDuration = parseInt(durationMin, 10) || 30;
+
+      const busyIntervals = (existingBookings || []).map((b) => {
+        const bStart = timeToMinutes(b.booking_time);
+        const bDur = parseInt(b.duration_min, 10) || 30;
+        return { start: bStart, end: bStart + bDur };
+      });
+
+      const available = [];
+      for (let startMin = workStartMin; startMin + serviceDuration <= workEndMin; startMin += SLOT_STEP_MIN) {
+        const endMin = startMin + serviceDuration;
+        const overlaps = busyIntervals.some((iv) => startMin < iv.end && endMin > iv.start);
+        if (!overlaps) {
+          available.push(minutesToTime(startMin));
+        }
+      }
+      return available;
+    }
 
     function toggleMobileMenu() {
       const menu = document.getElementById("mobile-menu");
@@ -683,24 +773,62 @@
       document.getElementById("menu-icon-close").classList.add("hidden");
     }
 
-    function updateQuickSummary() {
-      const svcKey = document.getElementById("quick-service").value;
-      const pkg = PACKAGES_MAP[svcKey] || PACKAGES_MAP.modern;
-      document.getElementById("quick-duration").textContent = pkg.duration;
-      document.getElementById("quick-price").textContent = pkg.price;
-      document.getElementById("modal-tidycal-link").href = pkg.url;
+    function getSelectedPackage() {
+      const svcKey = (document.getElementById("quick-service")?.value) || "modern";
+      return PACKAGES_MAP[svcKey] || PACKAGES_MAP.modern;
     }
 
-    function openBookingModal(customTitle, customSubtitle, customUrl) {
-      const svcKey = document.getElementById("quick-service").value;
-      const dayVal = document.getElementById("quick-day").value;
-      const pkg = PACKAGES_MAP[svcKey] || PACKAGES_MAP.modern;
-      document.getElementById("modal-title").textContent = customTitle || "Programare BarberZen";
-      document.getElementById("modal-subtitle").textContent = customSubtitle || `${pkg.label} • Preferință: ${dayVal}`;
-      document.getElementById("modal-tidycal-link").href = customUrl || pkg.url;
+    function updateQuickSummary() {
+      const pkg = getSelectedPackage();
+      document.getElementById("quick-duration").textContent = pkg.durationText;
+      document.getElementById("quick-price").textContent = `${pkg.price} lei`;
+      document.getElementById("modal-subtitle").textContent = `Pachet selectat: ${pkg.label}`;
+    }
+
+    function setDefaultSiteDate() {
+      const inp = document.getElementById("site-booking-date");
+      if (!inp) return;
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      inp.value = d.toISOString().slice(0, 10);
+    }
+
+    async function loadSiteBookedSlots() {
+      const dateVal = document.getElementById("site-booking-date")?.value;
+      const sel = document.getElementById("site-booking-time");
+      const msg = document.getElementById("site-booking-msg");
+      if (!dateVal || !sel) return;
+
+      const pkg = getSelectedPackage();
+      let existing = [];
+      if (SITE_SB) {
+        const { data } = await SITE_SB
+          .from("bookings")
+          .select("booking_time, duration_min")
+          .eq("booking_date", dateVal)
+          .neq("status", "cancelled");
+        existing = data || [];
+      }
+
+      const free = getAvailableSlotsForDate(dateVal, pkg.duration, existing);
+      if (!free.length) {
+        sel.innerHTML = `<option value="">Nu mai sunt ore disponibile</option>`;
+        if (msg) msg.textContent = "Alege altă zi (Luni/Marți închis sau interval complet).";
+        return;
+      }
+
+      if (msg) msg.textContent = "";
+      sel.innerHTML = free.map((s) => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function openBookingModal() {
+      updateQuickSummary();
+      const msg = document.getElementById("site-booking-msg");
+      if (msg) msg.textContent = "";
       const modal = document.getElementById("booking-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      loadSiteBookedSlots();
     }
 
     function closeBookingModal() {
@@ -724,12 +852,66 @@
 
     function openSubscriptionModal(planName, priceText) {
       const waText = encodeURIComponent(`Salut BarberZen! Doresc solicitarea pentru ${planName} (${priceText}).`);
-      openBookingModal(
-        "Solicitare Abonament",
-        `${planName} — ${priceText}`,
-        `https://wa.me/40728510009?text=${waText}`
-      );
-      document.getElementById("modal-tidycal-link").innerHTML = "<span>Continuă pe WhatsApp</span><span>↗</span>";
+      document.getElementById("sub-modal-title").textContent = "Solicitare Abonament";
+      document.getElementById("sub-modal-subtitle").textContent = `${planName} — ${priceText}`;
+      document.getElementById("sub-modal-wa-link").href = `https://wa.me/40728510009?text=${waText}`;
+      const modal = document.getElementById("subscription-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSubscriptionModal() {
+      const modal = document.getElementById("subscription-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function submitSiteBooking() {
+      const msg = document.getElementById("site-booking-msg");
+      if (!SITE_SB) {
+        if (msg) msg.textContent = "Conexiunea la baza de date nu este disponibilă momentan.";
+        return;
+      }
+
+      const name = document.getElementById("site-client-name").value.trim();
+      const phone = document.getElementById("site-client-phone").value.trim();
+      const email = document.getElementById("site-client-email").value.trim();
+      const dateVal = document.getElementById("site-booking-date").value;
+      const timeVal = document.getElementById("site-booking-time").value;
+      const pkg = getSelectedPackage();
+
+      if (!name || !phone || !email || !dateVal || !timeVal) {
+        if (msg) msg.textContent = "Completează numele, telefonul, emailul, data și alege o oră liberă.";
+        return;
+      }
+
+      const btn = document.getElementById("site-submit-booking-btn");
+      btn.disabled = true;
+      btn.textContent = "Se confirmă...";
+
+      const { error } = await SITE_SB.rpc("create_booking", {
+        p_source: "site",
+        p_client_name: name,
+        p_client_phone: phone,
+        p_client_email: email,
+        p_package_name: pkg.name,
+        p_price: pkg.price,
+        p_duration_min: pkg.duration,
+        p_booking_date: dateVal,
+        p_booking_time: timeVal
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Confirmă programarea";
+
+      if (error) {
+        if (msg) msg.textContent = error.message;
+        await loadSiteBookedSlots();
+        return;
+      }
+
+      if (msg) msg.textContent = `Programare confirmată pentru ${dateVal}, ora ${timeVal}! Verifică emailul.`;
+      await loadSiteBookedSlots();
     }
 
     function renderLookbook(filter = "all") {
@@ -761,6 +943,8 @@
 
     updateQuickSummary();
     renderLookbook("all");
+    setDefaultSiteDate();
+    loadSiteBookedSlots();
   </script>
 </body>
 </html>
