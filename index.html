@@ -53,7 +53,7 @@
     }
 
     .bz-glass-copper {
-      background: linear-gradient(160deg, rgba(212, 154, 90, 0.11) 0%, rgba(18, 20, 26, 0.85) 100%);
+      background: linear-gradient(160deg, rgba(212, 154, 90, 0.11) 0%, rgba(18, 20, 26, 0.94) 100%);
       border: 1px solid rgba(212, 154, 90, 0.32);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -110,17 +110,11 @@
 </head>
 <body class="antialiased selection:bg-[#D49A5A] selection:text-[#0A0B0E]">
 
-  <!-- ================= STICKY HEADER ================= -->
   <header class="sticky top-0 z-40 bg-[#0A0B0E]/85 backdrop-blur-xl border-b border-white/[0.07]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-
       <a href="#" class="flex items-center gap-2.5 group shrink-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1C1F28] to-[#111318] border border-[#D49A5A]/40 flex items-center justify-center overflow-hidden group-hover:border-[#D49A5A] transition">
-          <img
-            src="Logo.jpeg"
-            alt="BarberZen"
-            class="w-full h-full object-cover"
-          />
+          <img src="Logo.jpeg" alt="BarberZen" class="w-full h-full object-cover" />
         </div>
         <div class="leading-none">
           <span class="font-display text-lg sm:text-xl font-bold tracking-wider text-white block">BARBER<span class="text-[#D49A5A]">ZEN</span></span>
@@ -183,10 +177,8 @@
     </div>
   </header>
 
-  <!-- ================= HERO + PROGRAMARE RAPIDĂ ================= -->
   <section class="ambient-hero geo-grid relative pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 border-b border-white/[0.06]">
     <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-
       <div class="lg:col-span-7 space-y-6">
         <div class="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-xs">
           <span class="flex items-center gap-1 text-[#D49A5A] font-bold">
@@ -240,7 +232,7 @@
           <div class="space-y-4">
             <div>
               <label for="quick-service" class="block text-xs font-semibold text-gray-300 mb-1.5">Alege pachetul</label>
-              <select id="quick-service" onchange="updateQuickSummary(); loadSiteBookedSlots();" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
+              <select id="quick-service" onchange="updateQuickSummary(); renderSiteSlotOptions(null);" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
                 <option value="basic">Basic — 35 lei (20 min • Tuns clasic)</option>
                 <option value="modern" selected>Modern — 50 lei (30 min • Skin Fade & Styling)</option>
                 <option value="premium">Premium — 75 lei (40 min • Tuns + Masaj & Styling)</option>
@@ -277,11 +269,9 @@
           </div>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ================= SERVICII & TARIFE ================= -->
   <section id="servicii" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
       <div>
@@ -301,40 +291,30 @@
             <span class="text-2xl font-extrabold text-[#D49A5A]">35 <span class="text-xs font-normal text-gray-400">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white">Basic</h3>
-          <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">
-            Ideal pentru întreținere rapidă și un look curat, clasic.
-          </p>
+          <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Ideal pentru întreținere rapidă și un look curat, clasic.</p>
           <ul class="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/[0.07] pt-4">
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Tuns clasic din mașină sau foarfecă</span></li>
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Contur perciuni și ceafă</span></li>
           </ul>
         </div>
-        <button type="button" onclick="selectAndBook('basic')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">
-          Rezervă Basic
-        </button>
+        <button type="button" onclick="selectAndBook('basic')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">Rezervă Basic</button>
       </div>
 
       <div class="bz-glass-copper rounded-3xl p-6 flex flex-col justify-between relative shadow-xl">
-        <div class="absolute -top-3 right-5 px-3 py-1 rounded-full bg-[#D49A5A] text-[#0A0B0E] text-[10px] font-extrabold uppercase tracking-wider">
-          Cel mai ales
-        </div>
+        <div class="absolute -top-3 right-5 px-3 py-1 rounded-full bg-[#D49A5A] text-[#0A0B0E] text-[10px] font-extrabold uppercase tracking-wider">Cel mai ales</div>
         <div>
           <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#D49A5A]/15 text-[#D49A5A]">30 min</span>
             <span class="text-2xl font-extrabold text-[#D49A5A]">50 <span class="text-xs font-normal text-gray-300">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white">Modern</h3>
-          <p class="text-xs text-gray-300 mt-1.5 leading-relaxed">
-            Pierdere precisă (Skin Fade / Taper) și textură adaptată formei capului.
-          </p>
+          <p class="text-xs text-gray-300 mt-1.5 leading-relaxed">Pierdere precisă (Skin Fade / Taper) și textură adaptată formei capului.</p>
           <ul class="mt-5 space-y-2.5 text-xs text-gray-200 border-t border-white/10 pt-4">
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Skin Fade, Taper Fade sau Crop texturat</span></li>
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Finisaj cu shaver & contur brici</span></li>
           </ul>
         </div>
-        <button type="button" onclick="selectAndBook('modern')" class="mt-6 btn-copper w-full py-3 rounded-xl text-xs cursor-pointer">
-          Rezervă Modern
-        </button>
+        <button type="button" onclick="selectAndBook('modern')" class="mt-6 btn-copper w-full py-3 rounded-xl text-xs cursor-pointer">Rezervă Modern</button>
       </div>
 
       <div class="bz-glass rounded-3xl p-6 flex flex-col justify-between hover:border-[#D49A5A]/40 transition">
@@ -344,18 +324,14 @@
             <span class="text-2xl font-extrabold text-[#D49A5A]">75 <span class="text-xs font-normal text-gray-400">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white">Premium</h3>
-          <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">
-            Combinația completă dintre tuns modern și styling profesional.
-          </p>
+          <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Combinația completă dintre tuns modern și styling profesional.</p>
           <ul class="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/[0.07] pt-4">
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Orice stil de tuns din pachetul Modern</span></li>
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Spălat și masaj relaxant</span></li>
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Styling profesional și aftershave</span></li>
           </ul>
         </div>
-        <button type="button" onclick="selectAndBook('premium')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">
-          Rezervă Premium
-        </button>
+        <button type="button" onclick="selectAndBook('premium')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">Rezervă Premium</button>
       </div>
 
       <div class="bz-glass rounded-3xl p-6 flex flex-col justify-between hover:border-[#2DD4BF]/40 transition relative">
@@ -368,26 +344,20 @@
             <span>Ultimate</span>
             <span class="text-[10px] px-2 py-0.5 rounded bg-[#2DD4BF]/15 text-[#2DD4BF] font-bold uppercase">Zen Ritual</span>
           </h3>
-          <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">
-            Tuns personalizat, spălat, masaj, îngrijire completă a bărbii și styling final.
-          </p>
+          <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Tuns personalizat, spălat, masaj, îngrijire completă a bărbii și styling final.</p>
           <ul class="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/[0.07] pt-4">
             <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Orice stil de tuns din pachetul Modern</span></li>
             <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Spălat și masaj relaxant</span></li>
             <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Îngrijirea completă a bărbii și styling final</span></li>
           </ul>
         </div>
-        <button type="button" onclick="selectAndBook('ultimate')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">
-          Rezervă Ultimate
-        </button>
+        <button type="button" onclick="selectAndBook('ultimate')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">Rezervă Ultimate</button>
       </div>
     </div>
   </section>
 
-  <!-- ================= DESPRE BARBERZEN ================= -->
   <section id="despre" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#0D0F14] border-y border-white/[0.06]">
     <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-
       <div class="lg:col-span-5 grid grid-cols-2 gap-4">
         <div class="col-span-2 rounded-3xl p-6 bg-gradient-to-br from-[#181B24] to-[#101218] border border-[#D49A5A]/25 relative overflow-hidden">
           <div class="flex items-center justify-between gap-3">
@@ -395,22 +365,16 @@
               <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2DD4BF]">Filosofia Noastră</span>
               <h3 class="text-xl font-bold text-white mt-1">Timp dedicat exclusiv ție</h3>
             </div>
-            <img
-              src="Logo.jpeg"
-              alt="BarberZen"
-              class="w-12 h-12 rounded-2xl object-cover border border-[#D49A5A]/40 shrink-0"
-            />
+            <img src="Logo.jpeg" alt="BarberZen" class="w-12 h-12 rounded-2xl object-cover border border-[#D49A5A]/40 shrink-0" />
           </div>
           <p class="text-xs text-gray-400 mt-3 leading-relaxed">
             La BarberZen nu lucrăm pe bandă rulantă. Fiecare interval este calculat astfel încât să ai parte de liniște, igienă impecabilă și un rezultat care arată bine și peste două săptămâni.
           </p>
         </div>
-
         <div class="bz-glass rounded-2xl p-5 text-center">
           <p class="text-3xl font-extrabold text-[#D49A5A]">5.0 ★</p>
           <p class="text-xs text-gray-400 mt-1">Rating Google verificat</p>
         </div>
-
         <div class="bz-glass rounded-2xl p-5 text-center">
           <p class="text-3xl font-extrabold text-[#2DD4BF]">0 min</p>
           <p class="text-xs text-gray-400 mt-1">Așteptare la programări</p>
@@ -419,76 +383,40 @@
 
       <div class="lg:col-span-7 space-y-5">
         <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#D49A5A]">Despre BarberZen</span>
-        <h2 class="text-3xl sm:text-4xl font-bold text-white leading-tight">
-          Mai mult decât o tunsoare — un moment de reset în mijlocul zilei.
-        </h2>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white leading-tight">Mai mult decât o tunsoare — un moment de reset în mijlocul zilei.</h2>
         <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
           Situat în zona liniștită de case din <strong class="text-white">Colentina / Doamna Ghica (Str. Silvia nr. 9)</strong>, BarberZen îmbină tehnica precisă de frizerie modernă cu o atmosferă calmă, prietenoasă și fără pretenții inutile.
         </p>
-
-        <div class="grid sm:grid-cols-3 gap-4 pt-2">
-          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
-            <p class="text-sm font-bold text-white">1. Consultanță reală</p>
-            <p class="text-xs text-gray-400 mt-1">Discutăm înainte despre textura părului și cum se așază acasă.</p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
-            <p class="text-sm font-bold text-white">2. Sterilizare strictă</p>
-            <p class="text-xs text-gray-400 mt-1">Instrumentar dezinfectat și lame de unică folosință la fiecare client.</p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
-            <p class="text-sm font-bold text-white">3. Prețuri corecte</p>
-            <p class="text-xs text-gray-400 mt-1">Știi exact cât costă și ce primești înainte să te așezi pe scaun.</p>
-          </div>
-        </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ================= LOOKBOOK INTERACTIV BARBERZEN ================= -->
   <section id="lookbook" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div>
         <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#D49A5A]">Lookbook BarberZen</span>
         <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">Alege stilul înainte să ajungi.</h2>
       </div>
-      <p class="text-sm text-gray-400 max-w-md">
-        Salvează tunsorile care îți plac sau apasă pe un stil pentru a selecta automat pachetul potrivit.
-      </p>
+      <p class="text-sm text-gray-400 max-w-md">Apasă pe un stil pentru a selecta automat pachetul potrivit.</p>
     </div>
 
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
-      <button type="button" onclick="filterLookbook('all')" data-filter="all" class="lb-filter px-4 py-2 rounded-full text-xs font-bold bg-[#D49A5A] text-[#0A0B0E] shrink-0 transition cursor-pointer">
-        Toate stilurile
-      </button>
-      <button type="button" onclick="filterLookbook('fade')" data-filter="fade" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">
-        Skin Fade & Taper
-      </button>
-      <button type="button" onclick="filterLookbook('crop')" data-filter="crop" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">
-        Crop & Textură
-      </button>
-      <button type="button" onclick="filterLookbook('beard')" data-filter="beard" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">
-        Tuns + Barbă
-      </button>
-      <button type="button" onclick="filterLookbook('classic')" data-filter="classic" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">
-        Clasic & Scissor Cut
-      </button>
+      <button type="button" onclick="filterLookbook('all')" data-filter="all" class="lb-filter px-4 py-2 rounded-full text-xs font-bold bg-[#D49A5A] text-[#0A0B0E] shrink-0 transition cursor-pointer">Toate stilurile</button>
+      <button type="button" onclick="filterLookbook('fade')" data-filter="fade" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">Skin Fade & Taper</button>
+      <button type="button" onclick="filterLookbook('crop')" data-filter="crop" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">Crop & Textură</button>
+      <button type="button" onclick="filterLookbook('beard')" data-filter="beard" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">Tuns + Barbă</button>
+      <button type="button" onclick="filterLookbook('classic')" data-filter="classic" class="lb-filter px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10 shrink-0 transition cursor-pointer">Clasic & Scissor Cut</button>
     </div>
 
     <div id="lookbook-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </section>
 
-  <!-- ================= ABONAMENTE & BARBERZEN PASS ================= -->
   <section id="abonamente" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#0D0F14] border-y border-white/[0.06]">
     <div class="max-w-6xl mx-auto space-y-20">
-
       <div>
         <div class="text-center max-w-2xl mx-auto mb-12">
           <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#D49A5A]">Abonamente</span>
           <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">Vii regulat? Economisești simplu.</h2>
-          <p class="text-sm text-gray-400 mt-2">
-            Pentru cei care vor să păstreze fade-ul proaspăt tot timpul, fără grija plăților la fiecare vizită.
-          </p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
@@ -507,18 +435,13 @@
               <ul class="mt-6 space-y-3 text-sm text-gray-300 border-t border-white/[0.08] pt-5">
                 <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span><strong>4 tunsori Modern</strong> incluse pe lună</span></li>
                 <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Valabil în orice zi de Miercuri până Vineri</span></li>
-                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Se activează direct pe BarberZen Pass</span></li>
               </ul>
             </div>
-            <button type="button" onclick="openSubscriptionModal('Pachet Lunar Refresh (4x Modern)', '160 lei / lună')" class="mt-7 w-full py-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-[#D49A5A]/35 text-sm font-bold text-white transition cursor-pointer">
-              Solicită Pachetul Lunar
-            </button>
+            <button type="button" onclick="openSubscriptionModal('Pachet Lunar Refresh (4x Modern)', '160 lei / lună')" class="mt-7 w-full py-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-[#D49A5A]/35 text-sm font-bold text-white transition cursor-pointer">Solicită Pachetul Lunar</button>
           </div>
 
           <div class="bz-glass-copper rounded-3xl p-7 flex flex-col justify-between relative">
-            <div class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-[#2DD4BF] text-[#0A0B0E] text-[10px] font-extrabold uppercase tracking-wider">
-              All-Inclusive 6 Luni
-            </div>
+            <div class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-[#2DD4BF] text-[#0A0B0E] text-[10px] font-extrabold uppercase tracking-wider">All-Inclusive 6 Luni</div>
             <div>
               <div class="flex items-start justify-between gap-4">
                 <div>
@@ -533,31 +456,23 @@
               <ul class="mt-6 space-y-3 text-sm text-gray-200 border-t border-white/10 pt-5">
                 <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Te tunzi <strong>de 24 de ori</strong> timp de 6 luni</span></li>
                 <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Include pachetul Ultimate</span></li>
-                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Prioritate la programări în weekend</span></li>
               </ul>
             </div>
-            <button type="button" onclick="openSubscriptionModal('Abonament Zen 6 Luni (24 ședințe)', '2.100 lei / 6 luni')" class="mt-7 btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">
-              Activează Abonament 6 Luni
-            </button>
+            <button type="button" onclick="openSubscriptionModal('Abonament Zen 6 Luni (24 ședințe)', '2.100 lei / 6 luni')" class="mt-7 btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">Activează Abonament 6 Luni</button>
           </div>
         </div>
       </div>
 
       <div id="pass" class="grid lg:grid-cols-12 gap-10 items-center pt-4">
         <div class="lg:col-span-6 space-y-5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2DD4BF]/10 border border-[#2DD4BF]/30 text-xs font-bold text-[#2DD4BF]">
-            <span>Card Digital de Fidelitate</span>
-          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2DD4BF]/10 border border-[#2DD4BF]/30 text-xs font-bold text-[#2DD4BF]"><span>Card Digital de Fidelitate</span></div>
           <h2 class="text-3xl sm:text-4xl font-bold text-white">BarberZen Pass</h2>
-          <p class="text-sm text-gray-300 leading-relaxed">
-            Fiecare vizită la salon aduce puncte și te apropie de beneficii dedicate membrilor. Deschide aplicația mobilă pentru a-ți vedea token-ul, punctele și istoricul sincronizat.
-          </p>
+          <p class="text-sm text-gray-300 leading-relaxed">Deschide aplicația mobilă pentru a-ți vedea token-ul, punctele și istoricul sincronizat.</p>
           <a href="https://barberzen.github.io/BarberZen-Apps/" target="_blank" rel="noopener noreferrer" class="btn-copper inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm">
             <span>Deschide aplicația BarberZen Pass</span>
             <span>↗</span>
           </a>
         </div>
-
         <div class="lg:col-span-6">
           <div class="pass-card-surface rounded-3xl p-6 sm:p-7">
             <div class="flex items-center justify-between mb-6">
@@ -575,19 +490,15 @@
           </div>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ================= BANNER APLICAȚIE MOBILĂ ================= -->
   <section id="aplicatie" class="py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
     <div class="bz-glass-copper rounded-3xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="space-y-2 max-w-2xl">
         <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#2DD4BF]">Aplicație Mobilă • Android & iPhone</span>
         <h2 class="text-2xl sm:text-3xl font-bold text-white">Instalează aplicația BarberZen pe ecranul telefonului</h2>
-        <p class="text-sm text-gray-300 leading-relaxed">
-          Acces instant la programări, vouchere, abonamente și cardul BarberZen Pass — fără Play Store sau App Store.
-        </p>
+        <p class="text-sm text-gray-300 leading-relaxed">Acces instant la programări, vouchere, abonamente și cardul BarberZen Pass.</p>
       </div>
       <div class="shrink-0">
         <a href="https://barberzen.github.io/BarberZen-Apps/" target="_blank" rel="noopener noreferrer" class="btn-copper px-6 py-4 rounded-2xl text-sm inline-flex items-center gap-2">
@@ -598,7 +509,6 @@
     </div>
   </section>
 
-  <!-- ================= LOCAȚIE & CONTACT ================= -->
   <section id="locatie" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#0D0F14] border-t border-white/[0.06]">
     <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 items-start">
       <div class="bz-glass rounded-3xl p-7 space-y-4">
@@ -606,18 +516,9 @@
         <h2 class="text-3xl font-bold text-white">Strada Silvia nr. 9, București</h2>
         <p class="text-sm text-gray-300">Zona Colentina / Doamna Ghica • Programări online și telefonic.</p>
         <div class="space-y-2 text-sm text-gray-300 pt-2">
-          <div class="flex justify-between border-b border-white/[0.06] pb-2">
-            <span>Miercuri – Sâmbătă</span>
-            <strong class="text-white">10:00 – 21:00</strong>
-          </div>
-          <div class="flex justify-between border-b border-white/[0.06] pb-2">
-            <span>Duminică</span>
-            <strong class="text-white">10:00 – 18:00</strong>
-          </div>
-          <div class="flex justify-between">
-            <span>Luni – Marți</span>
-            <strong class="text-gray-400">Închis</strong>
-          </div>
+          <div class="flex justify-between border-b border-white/[0.06] pb-2"><span>Miercuri – Sâmbătă</span><strong class="text-white">10:00 – 21:00</strong></div>
+          <div class="flex justify-between border-b border-white/[0.06] pb-2"><span>Duminică</span><strong class="text-white">10:00 – 18:00</strong></div>
+          <div class="flex justify-between"><span>Luni – Marți</span><strong class="text-gray-400">Închis</strong></div>
         </div>
         <div class="pt-3 flex flex-wrap gap-3">
           <a href="tel:+40728510009" class="px-5 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-bold text-white">Sună: 0728 510 009</a>
@@ -629,16 +530,14 @@
         <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#2DD4BF]">Rezervare Directă</span>
         <h3 class="text-2xl font-bold text-white">Alege data și ora liberă</h3>
         <p class="text-sm text-gray-400">Completezi numele, telefonul și emailul, iar programarea intră direct în calendar și primești confirmare pe email.</p>
-        <button type="button" onclick="openBookingModal()" class="btn-copper w-full py-4 rounded-2xl text-sm cursor-pointer">
-          Deschide formularul de programare →
-        </button>
+        <button type="button" onclick="openBookingModal()" class="btn-copper w-full py-4 rounded-2xl text-sm cursor-pointer">Deschide formularul de programare →</button>
       </div>
     </div>
   </section>
 
-  <!-- ================= MODAL PROGRAMARE (PASUL 4 - SUPABASE) ================= -->
+  <!-- ================= MODAL PROGRAMARE ================= -->
   <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bz-glass-copper rounded-3xl max-w-md w-full p-6 space-y-3">
+    <div class="bz-glass-copper rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-3 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="modal-title" class="text-xl font-bold text-white">Programare BarberZen</h3>
         <button type="button" onclick="closeBookingModal()" class="w-9 h-9 rounded-full bg-white/[0.07] text-gray-200 font-bold cursor-pointer">✕</button>
@@ -649,26 +548,35 @@
       <input id="site-client-phone" type="tel" placeholder="Număr de telefon (ex: 0722123456) *" class="w-full px-4 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-sm text-white focus:outline-none focus:border-[#D49A5A]" />
       <input id="site-client-email" type="email" placeholder="Adresa de email (pentru confirmare) *" class="w-full px-4 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-sm text-white focus:outline-none focus:border-[#D49A5A]" />
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label for="site-booking-date" class="block text-[11px] text-gray-300 mb-1">Data</label>
-          <input id="site-booking-date" type="date" onchange="loadSiteBookedSlots()" class="w-full px-3 py-2.5 rounded-xl bg-[#0D0F14] border border-white/15 text-xs text-white focus:outline-none focus:border-[#D49A5A]" />
+      <!-- CHENAR ZILE CU BUTOANE <- -> SI DRAG SCROLL (60 ZILE / LUNA URMATOARE) -->
+      <div class="rounded-2xl bg-[#0D0F14]/90 border border-white/10 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold uppercase tracking-wider text-gray-300">Alege ziua</span>
+          <span id="site-day-status-badge" class="font-semibold text-[#2DD4BF] truncate">Deschis</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="scrollSiteDays(-220)" aria-label="Zile anterioare" class="w-6 h-6 rounded-lg bg-white/[0.07] hover:bg-[#D49A5A] hover:text-[#0A0B0E] text-gray-200 font-bold text-xs cursor-pointer">←</button>
+            <button type="button" onclick="scrollSiteDays(220)" aria-label="Zile următoare" class="w-6 h-6 rounded-lg bg-white/[0.07] hover:bg-[#D49A5A] hover:text-[#0A0B0E] text-gray-200 font-bold text-xs cursor-pointer">→</button>
+          </div>
         </div>
-        <div>
-          <label for="site-booking-time" class="block text-[11px] text-gray-300 mb-1">Ora liberă</label>
-          <select id="site-booking-time" class="bz-select w-full px-3 py-2.5 rounded-xl bg-[#0D0F14] border border-white/15 text-xs text-white focus:outline-none focus:border-[#D49A5A]"></select>
-        </div>
+        <div id="site-days-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 cursor-grab select-none"></div>
       </div>
 
+      <!-- SELECTOR ORĂ -->
+      <div>
+        <label for="site-booking-time" class="block text-[11px] text-gray-300 mb-1">Ora liberă (din 20 în 20 min)</label>
+        <select id="site-booking-time" onchange="recomputeSiteSlotsKeepSelection()" class="bz-select w-full px-3.5 py-3 rounded-xl bg-[#0D0F14] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#D49A5A]"></select>
+      </div>
+
+      <!-- MESAJ CONFIRMAre PERSISTENT -->
+      <div id="site-booking-success-banner" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/50 p-3.5 text-xs text-emerald-300 font-bold leading-relaxed">
+        PROGRAMAREA DVA A FOST EFECTUATA CU SUCCES
+      </div>
       <p id="site-booking-msg" class="text-xs text-[#2DD4BF] min-h-[16px]"></p>
 
-      <button id="site-submit-booking-btn" type="button" onclick="submitSiteBooking()" class="btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">
-        Confirmă programarea
-      </button>
+      <button id="site-submit-booking-btn" type="button" onclick="submitSiteBooking()" class="btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">Confirmă programarea</button>
     </div>
   </div>
 
-  <!-- ================= MODAL SOLICITARE ABONAMENT ================= -->
   <div id="subscription-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="bz-glass-copper rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -701,7 +609,7 @@
       5: { start: "10:00", end: "21:00" },
       6: { start: "10:00", end: "21:00" }
     };
-    const SLOT_STEP_MIN = 30;
+    const SLOT_STEP_MIN = 20;
 
     const PACKAGES_MAP = {
       basic: { name: "Basic", price: 35, duration: 20, label: "Basic — 35 lei (20 min)", durationText: "Durată: 20 min • Str. Silvia nr. 9" },
@@ -719,6 +627,38 @@
       { id: 6, title: "Fade + Spălat & Styling", category: "beard", pkg: "premium", tag: "Premium • 75 lei" }
     ];
 
+    function buildSiteDays() {
+      const names = ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"];
+      const months = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"];
+      const now = new Date();
+      const list = [];
+      for (let i = 0; i < 60; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() + i);
+        const dow = d.getDay();
+        const sched = WORK_SCHEDULE[dow];
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        list.push({
+          index: i,
+          isoDate: `${yyyy}-${mm}-${dd}`,
+          closed: !sched,
+          hoursLabel: sched ? `${sched.start}–${sched.end}` : "Închis",
+          dayName: i === 0 ? "Azi" : (i === 1 ? "Mâine" : names[dow]),
+          dateLabel: `${d.getDate()} ${months[d.getMonth()]}`
+        });
+      }
+      return list;
+    }
+
+    const SITE_DAYS = buildSiteDays();
+    let selectedSiteDayIndex = (() => {
+      const firstOpen = SITE_DAYS.findIndex((x) => !x.closed);
+      return firstOpen >= 0 ? firstOpen : 0;
+    })();
+    let siteDayBookings = [];
+
     function timeToMinutes(hhmm) {
       const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
       return h * 60 + m;
@@ -730,7 +670,9 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings) {
+    // Construiește orele din 20 în 20 min; când se selectează o oră (ex. 10:00 cu Ultimate 50 min),
+    // orele următoare în continuare pornesc din 10:50, apoi din 20 în 20 de minute (11:10, 11:30...).
+    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings, selectedStartSlot) {
       const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
       const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
       const schedule = WORK_SCHEDULE[dayOfWeek];
@@ -746,15 +688,138 @@
         return { start: bStart, end: bStart + bDur };
       });
 
-      const available = [];
-      for (let startMin = workStartMin; startMin + serviceDuration <= workEndMin; startMin += SLOT_STEP_MIN) {
-        const endMin = startMin + serviceDuration;
-        const overlaps = busyIntervals.some((iv) => startMin < iv.end && endMin > iv.start);
-        if (!overlaps) {
-          available.push(minutesToTime(startMin));
-        }
+      const baseSlots = [];
+      for (let t = workStartMin; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
+        const endT = t + serviceDuration;
+        const overlaps = busyIntervals.some((iv) => t < iv.end && endT > iv.start);
+        if (!overlaps) baseSlots.push(t);
       }
-      return available;
+
+      if (!selectedStartSlot || !baseSlots.includes(timeToMinutes(selectedStartSlot))) {
+        return baseSlots.map(minutesToTime);
+      }
+
+      const selStart = timeToMinutes(selectedStartSlot);
+      const selEnd = selStart + serviceDuration;
+
+      const beforeSel = baseSlots.filter((t) => t < selStart);
+      const afterSel = [];
+      if (selEnd + serviceDuration <= workEndMin) {
+        const overlapsFirst = busyIntervals.some((iv) => selEnd < iv.end && (selEnd + serviceDuration) > iv.start);
+        if (!overlapsFirst) afterSel.push(selEnd);
+      }
+      for (let t = selEnd + SLOT_STEP_MIN; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
+        const endT = t + serviceDuration;
+        const overlaps = busyIntervals.some((iv) => t < iv.end && endT > iv.start);
+        if (!overlaps) afterSel.push(t);
+      }
+
+      return [...beforeSel, selStart, ...afterSel].map(minutesToTime);
+    }
+
+    function scrollSiteDays(delta) {
+      const strip = document.getElementById("site-days-strip");
+      if (strip) strip.scrollBy({ left: delta, behavior: "smooth" });
+    }
+
+    function enableDragScroll(el) {
+      if (!el) return;
+      let isDown = false;
+      let startX = 0;
+      let scrollLeft = 0;
+      el.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        isDown = true;
+        el.classList.add("cursor-grabbing");
+        startX = e.pageX - el.offsetLeft;
+        scrollLeft = el.scrollLeft;
+      });
+      window.addEventListener("mouseup", () => {
+        isDown = false;
+        el.classList.remove("cursor-grabbing");
+      });
+      el.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - el.offsetLeft;
+        el.scrollLeft = scrollLeft - (x - startX) * 1.4;
+      });
+    }
+
+    function renderSiteDaysStrip() {
+      const strip = document.getElementById("site-days-strip");
+      const badge = document.getElementById("site-day-status-badge");
+      if (!strip) return;
+
+      const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
+      if (badge) {
+        badge.textContent = activeDay.closed
+          ? `${activeDay.dateLabel} • Închis`
+          : `${activeDay.dateLabel} • Deschis (${activeDay.hoursLabel})`;
+        badge.className = activeDay.closed
+          ? "font-semibold text-rose-400 truncate"
+          : "font-semibold text-[#2DD4BF] truncate";
+      }
+
+      strip.innerHTML = SITE_DAYS.map((d) => {
+        const isSel = d.index === selectedSiteDayIndex;
+        const cls = d.closed
+          ? "px-3 py-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.05] text-rose-300/60 opacity-60 cursor-not-allowed shrink-0 text-center min-w-[78px]"
+          : (isSel
+              ? "px-3 py-2 rounded-xl border border-[#D49A5A] bg-[#D49A5A] text-[#0A0B0E] font-bold shrink-0 text-center min-w-[78px] cursor-pointer"
+              : "px-3 py-2 rounded-xl border border-white/10 bg-[#12141A] hover:border-[#D49A5A]/50 text-gray-200 shrink-0 text-center min-w-[78px] cursor-pointer");
+
+        return `
+          <button
+            type="button"
+            ${d.closed ? "disabled" : ""}
+            onclick="selectSiteDay(${d.index})"
+            class="${cls}"
+          >
+            <span class="block text-[10px] uppercase tracking-wider ${isSel && !d.closed ? "text-[#0A0B0E]/80 font-extrabold" : (d.closed ? "text-rose-400" : "text-[#2DD4BF]")}">${d.closed ? "Închis" : d.dayName}</span>
+            <span class="block text-xs mt-0.5">${d.dateLabel}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSiteSlotOptions(chosenSlot) {
+      const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
+      const sel = document.getElementById("site-booking-time");
+      const msg = document.getElementById("site-booking-msg");
+      if (!activeDay || !sel) return;
+
+      if (activeDay.closed) {
+        sel.innerHTML = `<option value="">Salonul este închis în această zi</option>`;
+        if (msg) msg.textContent = "Alege o zi marcată ca deschisă din chenarul de mai sus.";
+        return;
+      }
+
+      const pkg = getSelectedPackage();
+      const free = getAvailableSlotsForDate(activeDay.isoDate, pkg.duration, siteDayBookings, chosenSlot);
+      if (!free.length) {
+        sel.innerHTML = `<option value="">Nu mai sunt ore disponibile</option>`;
+        if (msg) msg.textContent = "Nu mai sunt intervale libere pentru durata acestui pachet în ziua selectată.";
+        return;
+      }
+
+      if (msg) msg.textContent = "";
+      const activeVal = free.includes(chosenSlot) ? chosenSlot : free[0];
+      sel.innerHTML = free.map((s) => `<option value="${s}" ${s === activeVal ? "selected" : ""}>${s}</option>`).join("");
+    }
+
+    function recomputeSiteSlotsKeepSelection() {
+      const sel = document.getElementById("site-booking-time");
+      const currentVal = sel ? sel.value : null;
+      renderSiteSlotOptions(currentVal);
+    }
+
+    async function selectSiteDay(idx) {
+      const dayObj = SITE_DAYS[idx];
+      if (!dayObj || dayObj.closed) return;
+      selectedSiteDayIndex = idx;
+      renderSiteDaysStrip();
+      await loadSiteBookedSlots();
     }
 
     function toggleMobileMenu() {
@@ -785,44 +850,27 @@
       document.getElementById("modal-subtitle").textContent = `Pachet selectat: ${pkg.label}`;
     }
 
-    function setDefaultSiteDate() {
-      const inp = document.getElementById("site-booking-date");
-      if (!inp) return;
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      inp.value = d.toISOString().slice(0, 10);
-    }
-
     async function loadSiteBookedSlots() {
-      const dateVal = document.getElementById("site-booking-date")?.value;
-      const sel = document.getElementById("site-booking-time");
-      const msg = document.getElementById("site-booking-msg");
-      if (!dateVal || !sel) return;
-
-      const pkg = getSelectedPackage();
-      let existing = [];
-      if (SITE_SB) {
+      const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
+      siteDayBookings = [];
+      if (activeDay && !activeDay.closed && SITE_SB) {
         const { data } = await SITE_SB
           .from("bookings")
           .select("booking_time, duration_min")
-          .eq("booking_date", dateVal)
+          .eq("booking_date", activeDay.isoDate)
           .neq("status", "cancelled");
-        existing = data || [];
+        siteDayBookings = data || [];
       }
 
-      const free = getAvailableSlotsForDate(dateVal, pkg.duration, existing);
-      if (!free.length) {
-        sel.innerHTML = `<option value="">Nu mai sunt ore disponibile</option>`;
-        if (msg) msg.textContent = "Alege altă zi (Luni/Marți închis sau interval complet).";
-        return;
-      }
-
-      if (msg) msg.textContent = "";
-      sel.innerHTML = free.map((s) => `<option value="${s}">${s}</option>`).join("");
+      const sel = document.getElementById("site-booking-time");
+      renderSiteSlotOptions(sel ? sel.value : null);
     }
 
     function openBookingModal() {
       updateQuickSummary();
+      renderSiteDaysStrip();
+      const banner = document.getElementById("site-booking-success-banner");
+      if (banner) banner.classList.add("hidden");
       const msg = document.getElementById("site-booking-msg");
       if (msg) msg.textContent = "";
       const modal = document.getElementById("booking-modal");
@@ -868,20 +916,28 @@
 
     async function submitSiteBooking() {
       const msg = document.getElementById("site-booking-msg");
+      const banner = document.getElementById("site-booking-success-banner");
+      if (banner) banner.classList.add("hidden");
+
       if (!SITE_SB) {
         if (msg) msg.textContent = "Conexiunea la baza de date nu este disponibilă momentan.";
         return;
       }
 
+      const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
       const name = document.getElementById("site-client-name").value.trim();
       const phone = document.getElementById("site-client-phone").value.trim();
       const email = document.getElementById("site-client-email").value.trim();
-      const dateVal = document.getElementById("site-booking-date").value;
       const timeVal = document.getElementById("site-booking-time").value;
       const pkg = getSelectedPackage();
 
-      if (!name || !phone || !email || !dateVal || !timeVal) {
-        if (msg) msg.textContent = "Completează numele, telefonul, emailul, data și alege o oră liberă.";
+      if (!activeDay || activeDay.closed) {
+        if (msg) msg.textContent = "Alege o zi în care salonul este deschis.";
+        return;
+      }
+
+      if (!name || !phone || !email || !timeVal) {
+        if (msg) msg.textContent = "Completează numele, telefonul, emailul și alege o oră liberă.";
         return;
       }
 
@@ -897,7 +953,7 @@
         p_package_name: pkg.name,
         p_price: pkg.price,
         p_duration_min: pkg.duration,
-        p_booking_date: dateVal,
+        p_booking_date: activeDay.isoDate,
         p_booking_time: timeVal
       });
 
@@ -910,7 +966,11 @@
         return;
       }
 
-      if (msg) msg.textContent = `Programare confirmată pentru ${dateVal}, ora ${timeVal}! Verifică emailul.`;
+      if (banner) {
+        banner.textContent = `PROGRAMAREA DVA A FOST EFECTUATA CU SUCCES — ${activeDay.dateLabel} (${activeDay.isoDate}), ora ${timeVal}, pachet ${pkg.name} (${pkg.price} lei).`;
+        banner.classList.remove("hidden");
+      }
+      if (msg) msg.textContent = "Confirmarea a fost trimisă către sistem și pe adresa ta de email.";
       await loadSiteBookedSlots();
     }
 
@@ -943,7 +1003,8 @@
 
     updateQuickSummary();
     renderLookbook("all");
-    setDefaultSiteDate();
+    renderSiteDaysStrip();
+    enableDragScroll(document.getElementById("site-days-strip"));
     loadSiteBookedSlots();
   </script>
 </body>
