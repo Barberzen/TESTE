@@ -90,7 +90,7 @@
     /* Subtle Geometric Grid Background */
     .geo-grid {
       background-size: 36px 36px;
-      background-image: 
+      background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
     }
@@ -118,25 +118,15 @@
   <!-- ================= STICKY HEADER ================= -->
   <header class="sticky top-0 z-40 bg-[#0A0B0E]/85 backdrop-blur-xl border-b border-white/[0.07]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-      
-      <!-- Brand Logo (Custom SVG Emblem + Wordmark) -->
+
+      <!-- Brand Logo -->
       <a href="#" class="flex items-center gap-2.5 group shrink-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1C1F28] to-[#111318] border border-[#D49A5A]/40 flex items-center justify-center shadow-inner group-hover:border-[#D49A5A] transition">
-          <!-- BarberZen Custom Emblem: Geometric Skull + Crossed Straight Razors -->
           <img
-  src="Logo.jpeg"
-  alt="BarberZen"
-  style="width: 24px; height: 24px; border-radius: 9999px; object-fit: cover;"
-/>
-            <!-- Crossed Razors -->
-            <path d="M5 27L26 6" stroke="#D49A5A" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M27 27L6 6" stroke="#D49A5A" stroke-width="1.8" stroke-linecap="round"/>
-            <!-- Minimalist Geometric Skull Shield -->
-            <path d="M16 7C11.5 7 8.5 10.1 8.5 14.2C8.5 16.8 9.8 18.8 11.5 19.9V23.2C11.5 23.9 12.1 24.5 12.8 24.5H19.2C19.9 24.5 20.5 23.9 20.5 23.2V19.9C22.2 18.8 23.5 16.8 23.5 14.2C23.5 10.1 20.5 7 16 7Z" fill="#0F1117" stroke="#F4F4F6" stroke-width="1.7"/>
-            <circle cx="13.2" cy="14.5" r="1.4" fill="#D49A5A"/>
-            <circle cx="18.8" cy="14.5" r="1.4" fill="#D49A5A"/>
-            <path d="M14.5 21.5V24M17.5 21.5V24" stroke="#F4F4F6" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
+            src="Logo.jpeg"
+            alt="BarberZen"
+            style="width: 24px; height: 24px; border-radius: 9999px; object-fit: cover;"
+          />
         </div>
         <div class="leading-none">
           <span class="font-display text-lg sm:text-xl font-bold tracking-wider text-white block">BARBER<span class="text-[#D49A5A]">ZEN</span></span>
@@ -192,7 +182,7 @@
         <a href="#locatie" onclick="closeMobileMenu()" class="p-3 rounded-xl bg-white/[0.04] text-gray-200 hover:text-[#D49A5A]">Locație & Contact</a>
       </div>
       <div class="pt-2 flex items-center gap-2.5">
-        <a id="mobile-call-btn" href="tel:+40700000000" class="flex-1 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-center text-xs font-semibold text-gray-200">
+        <a id="mobile-call-btn" href="tel:+40728519009" class="flex-1 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-center text-xs font-semibold text-gray-200">
           Sună la salon
         </a>
         <button onclick="closeMobileMenu(); openBookingModal();" class="flex-1 btn-copper py-3 rounded-xl text-xs">
@@ -205,7 +195,7 @@
   <!-- ================= HERO + PROGRAMARE RAPIDĂ ================= -->
   <section class="ambient-hero geo-grid relative pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 border-b border-white/[0.06]">
     <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-      
+
       <!-- Hero Left Copy -->
       <div class="lg:col-span-7 space-y-6">
         <!-- Trust & Location Pill -->
@@ -265,10 +255,10 @@
             <div>
               <label for="quick-service" class="block text-xs font-semibold text-gray-300 mb-1.5">Alege pachetul</label>
               <select id="quick-service" onchange="updateQuickSummary()" class="bz-select w-full px-4 py-3.5 rounded-2xl bg-[#0D0F14] border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-[#D49A5A]">
-                <option value="basic">Basic — 35 lei (30 min • Tuns clasic)</option>
-                <option value="modern" selected>Modern — 50 lei (40 min • Skin Fade & Styling)</option>
-                <option value="premium">Premium — 75 lei (55 min • Tuns + Barbă)</option>
-                <option value="ultimate">Ultimate — 100 lei (70 min • Ritual complet)</option>
+                <option value="basic">Basic — 35 lei (20 min • Tuns clasic)</option>
+                <option value="modern" selected>Modern — 50 lei (30 min • Skin Fade & Styling)</option>
+                <option value="premium">Premium — 75 lei (40 min • Tuns + Barbă)</option>
+                <option value="ultimate">Ultimate — 100 lei (50 min • Ritual complet)</option>
               </select>
             </div>
 
@@ -287,7 +277,7 @@
             <div class="p-3.5 rounded-2xl bg-black/40 border border-white/[0.07] flex items-center justify-between text-xs">
               <div>
                 <span class="text-gray-400 block">Total estimat la salon</span>
-                <span id="quick-duration" class="text-gray-300 font-medium">Durată: 40 min • Str. Silvia nr. 9</span>
+                <span id="quick-duration" class="text-gray-300 font-medium">Durată: 30 min • Str. Silvia nr. 9</span>
               </div>
               <span id="quick-price" class="text-xl font-extrabold text-[#D49A5A]">50 lei</span>
             </div>
@@ -321,12 +311,12 @@
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      
+
       <!-- BASIC -->
       <div class="bz-glass rounded-3xl p-6 flex flex-col justify-between hover:border-[#D49A5A]/40 transition">
         <div>
           <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/[0.06] text-gray-300">30 min</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/[0.06] text-gray-300">20 min</span>
             <span class="text-2xl font-extrabold text-[#D49A5A]">35 <span class="text-xs font-normal text-gray-400">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white">Basic</h3>
@@ -336,7 +326,6 @@
           <ul class="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/[0.07] pt-4">
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Tuns clasic din mașină sau foarfecă</span></li>
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Contur perciuni și ceafă</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Spălat și aranjat lejer</span></li>
           </ul>
         </div>
         <button onclick="selectAndBook('basic')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">
@@ -351,7 +340,7 @@
         </div>
         <div>
           <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#D49A5A]/15 text-[#D49A5A]">40 min</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#D49A5A]/15 text-[#D49A5A]">30 min</span>
             <span class="text-2xl font-extrabold text-[#D49A5A]">50 <span class="text-xs font-normal text-gray-300">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white">Modern</h3>
@@ -361,7 +350,6 @@
           <ul class="mt-5 space-y-2.5 text-xs text-gray-200 border-t border-white/10 pt-4">
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Skin Fade, Taper Fade sau Crop texturat</span></li>
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Finisaj cu shaver & contur brici</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Spălat revigorant + styling profesional</span></li>
           </ul>
         </div>
         <button onclick="selectAndBook('modern')" class="mt-6 btn-copper w-full py-3 rounded-xl text-xs cursor-pointer">
@@ -373,17 +361,17 @@
       <div class="bz-glass rounded-3xl p-6 flex flex-col justify-between hover:border-[#D49A5A]/40 transition">
         <div>
           <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/[0.06] text-gray-300">55 min</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/[0.06] text-gray-300">40 min</span>
             <span class="text-2xl font-extrabold text-[#D49A5A]">75 <span class="text-xs font-normal text-gray-400">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white">Premium</h3>
           <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">
-            Combinația completă dintre tuns modern și îngrijire atentă a bărbii.
+            Combinația completă dintre tuns modern și styling profesional.
           </p>
           <ul class="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/[0.07] pt-4">
             <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Orice stil de tuns din pachetul Modern</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Sculptare și conturare barbă cu briciul</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Prosop cald, balsam & ulei hidratant</span></li>
+            <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Spălat și masaj relaxant</span></li>
+            <li class="flex items-start gap-2"><span class="text-[#D49A5A] font-bold">✓</span><span>Styling profesional și aftershave</span></li>
           </ul>
         </div>
         <button onclick="selectAndBook('premium')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">
@@ -395,7 +383,7 @@
       <div class="bz-glass rounded-3xl p-6 flex flex-col justify-between hover:border-[#2DD4BF]/40 transition relative">
         <div>
           <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#2DD4BF]/10 text-[#2DD4BF]">70 min</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#2DD4BF]/10 text-[#2DD4BF]">50 min</span>
             <span class="text-2xl font-extrabold text-[#D49A5A]">100 <span class="text-xs font-normal text-gray-400">lei</span></span>
           </div>
           <h3 class="text-xl font-bold text-white flex items-center gap-2">
@@ -403,12 +391,12 @@
             <span class="text-[10px] px-2 py-0.5 rounded bg-[#2DD4BF]/15 text-[#2DD4BF] font-bold uppercase">Zen Ritual</span>
           </h3>
           <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">
-            Experiența completă de relaxare și grooming fără niciun compromis.
+            Tuns personalizat, spălat, masaj, îngrijire completă a bărbii și styling final.
           </p>
           <ul class="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/[0.07] pt-4">
-            <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Tuns complet + Barbă cu prosop fierbinte</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Tratament facial exfoliant & vaporizator</span></li>
-            <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Masaj capilar relaxant & styling VIP</span></li>
+            <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Orice stil de tuns din pachetul Modern</span></li>
+            <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Spălat și masaj relaxant</span></li>
+            <li class="flex items-start gap-2"><span class="text-[#2DD4BF] font-bold">✓</span><span>Îngrijirea completă a bărbii și styling final</span></li>
           </ul>
         </div>
         <button onclick="selectAndBook('ultimate')" class="mt-6 w-full py-3 rounded-xl bg-white/[0.06] hover:bg-[#D49A5A] hover:text-[#0A0B0E] border border-white/10 text-xs font-bold text-white transition cursor-pointer">
@@ -422,7 +410,7 @@
   <!-- ================= DESPRE BARBERZEN ================= -->
   <section id="despre" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#0D0F14] border-y border-white/[0.06]">
     <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-      
+
       <!-- Visual Collage Card -->
       <div class="lg:col-span-5 grid grid-cols-2 gap-4">
         <div class="col-span-2 rounded-3xl p-6 bg-gradient-to-br from-[#181B24] to-[#101218] border border-[#D49A5A]/25 relative overflow-hidden">
@@ -432,13 +420,11 @@
               <h3 class="text-xl font-bold text-white mt-1">Timp dedicat exclusiv ție</h3>
             </div>
             <!-- Emblem Watermark -->
-            <svg width="48" height="48" viewBox="0 0 32 32" fill="none" class="opacity-80">
-              <path d="M5 27L26 6" stroke="#D49A5A" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M27 27L6 6" stroke="#D49A5A" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M16 7C11.5 7 8.5 10.1 8.5 14.2C8.5 16.8 9.8 18.8 11.5 19.9V23.2C11.5 23.9 12.1 24.5 12.8 24.5H19.2C19.9 24.5 20.5 23.9 20.5 23.2V19.9C22.2 18.8 23.5 16.8 23.5 14.2C23.5 10.1 20.5 7 16 7Z" fill="#12141A" stroke="#F4F4F6" stroke-width="1.5"/>
-              <circle cx="13.2" cy="14.5" r="1.3" fill="#D49A5A"/>
-              <circle cx="18.8" cy="14.5" r="1.3" fill="#D49A5A"/>
-            </svg>
+            <img
+  src="Logo.jpeg"
+  alt="BarberZen"
+  style="width: 24px; height: 24px; border-radius: 9999px; object-fit: cover;"
+/>
           </div>
           <p class="text-xs text-gray-400 mt-3 leading-relaxed">
             La BarberZen nu lucrăm pe bandă rulantă. Fiecare interval este calculat astfel încât să ai parte de liniște, igienă impecabilă și un rezultat care arată bine și peste două săptămâni.
@@ -523,7 +509,7 @@
   <!-- ================= ABONAMENTE & BARBERZEN PASS ================= -->
   <section id="abonamente" class="py-16 sm:py-24 px-4 sm:px-6 bg-[#0D0F14] border-y border-white/[0.06]">
     <div class="max-w-6xl mx-auto space-y-20">
-      
+
       <!-- Part A: Abonamente -->
       <div>
         <div class="text-center max-w-2xl mx-auto mb-12">
@@ -540,21 +526,21 @@
             <div>
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#2DD4BF]">Întreținere la 2 săptămâni</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#2DD4BF]">Întreținere în fiecare săptămână</span>
                   <h3 class="text-2xl font-bold text-white mt-1">Pachet Lunar Refresh</h3>
                 </div>
                 <div class="text-right">
-                  <span class="text-3xl font-extrabold text-[#D49A5A]">90</span>
+                  <span class="text-3xl font-extrabold text-[#D49A5A]">160</span>
                   <span class="text-xs text-gray-400 block">lei / lună</span>
                 </div>
               </div>
               <ul class="mt-6 space-y-3 text-sm text-gray-300 border-t border-white/[0.08] pt-5">
-                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span><strong>2 tunsori Modern</strong> incluse pe lună</span></li>
-                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Valabil în orice zi de Luni până Sâmbătă</span></li>
+                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span><strong>4 tunsori Modern</strong> incluse pe lună</span></li>
+                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Valabil în orice zi de Miercuri până Vineri</span></li>
                 <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Se activează direct pe BarberZen Pass</span></li>
               </ul>
             </div>
-            <button onclick="openSubscriptionModal('Pachet Lunar Refresh (2x Modern)', '90 lei / lună')" class="mt-7 w-full py-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-[#D49A5A]/35 text-sm font-bold text-white transition cursor-pointer">
+            <button onclick="openSubscriptionModal('Pachet Lunar Refresh (4x Modern)', '160 lei / lună')" class="mt-7 w-full py-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-[#D49A5A]/35 text-sm font-bold text-white transition cursor-pointer">
               Solicită Pachetul Lunar
             </button>
           </div>
@@ -571,17 +557,17 @@
                   <h3 class="text-2xl font-bold text-white mt-1">Abonament Zen 6 Luni</h3>
                 </div>
                 <div class="text-right">
-                  <span class="text-3xl font-extrabold text-[#D49A5A]">650</span>
+                  <span class="text-3xl font-extrabold text-[#D49A5A]">2.100</span>
                   <span class="text-xs text-gray-300 block">lei / 6 luni</span>
                 </div>
               </div>
               <ul class="mt-6 space-y-3 text-sm text-gray-200 border-t border-white/10 pt-5">
-                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Te tunzi <strong>ori de câte ori ai nevoie</strong> timp de 6 luni</span></li>
-                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Include pachetele Modern & Premium</span></li>
+                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Te tunzi <strong>de 24 de ori</strong> timp de 6 luni</span></li>
+                <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Include pachetul Ultimate</span></li>
                 <li class="flex items-center gap-2.5"><span class="text-[#D49A5A] font-bold">✓</span><span>Prioritate la programări în weekend</span></li>
               </ul>
             </div>
-            <button onclick="openSubscriptionModal('Abonament Zen 6 Luni (Nelimitat)', '650 lei / 6 luni')" class="mt-7 btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">
+            <button onclick="openSubscriptionModal('Abonament Zen 6 Luni (Nelimitat)', '2.100 lei / 6 luni')" class="mt-7 btn-copper w-full py-3.5 rounded-2xl text-sm cursor-pointer">
               Activează Abonament 6 Luni
             </button>
           </div>
@@ -633,13 +619,11 @@
             <!-- Top Row -->
             <div class="flex items-start justify-between mb-7">
               <div class="flex items-center gap-2.5">
-                <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-                  <path d="M5 27L26 6" stroke="#D49A5A" stroke-width="1.8" stroke-linecap="round"/>
-                  <path d="M27 27L6 6" stroke="#D49A5A" stroke-width="1.8" stroke-linecap="round"/>
-                  <path d="M16 7C11.5 7 8.5 10.1 8.5 14.2C8.5 16.8 9.8 18.8 11.5 19.9V23.2C11.5 23.9 12.1 24.5 12.8 24.5H19.2C19.9 24.5 20.5 23.9 20.5 23.2V19.9C22.2 18.8 23.5 16.8 23.5 14.2C23.5 10.1 20.5 7 16 7Z" fill="#0F1117" stroke="#F4F4F6" stroke-width="1.6"/>
-                  <circle cx="13.2" cy="14.5" r="1.3" fill="#D49A5A"/>
-                  <circle cx="18.8" cy="14.5" r="1.3" fill="#D49A5A"/>
-                </svg>
+                <img
+                  src="Logo.jpeg"
+                  alt="BarberZen"
+                  style="width: 24px; height: 24px; border-radius: 9999px; object-fit: cover;"
+                />
                 <div>
                   <p class="font-display text-sm font-bold tracking-wider text-white">BARBERZEN</p>
                   <p class="text-[10px] tracking-[0.2em] text-[#2DD4BF] uppercase">ZEN PASS • VIP</p>
@@ -677,7 +661,7 @@
 
   <!-- ================= RECENZII & LOCAȚIE ================= -->
   <section id="locatie" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto space-y-16">
-    
+
     <!-- Google Reviews -->
     <div>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -740,14 +724,14 @@
         <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm pt-1">
           <div class="p-4 rounded-2xl bg-black/35 border border-white/10">
             <p class="text-gray-400">Program de lucru</p>
-            <p class="font-bold text-white mt-1">Luni – Vineri: 10:00 – 20:00</p>
-            <p class="font-bold text-white">Sâmbătă: 10:00 – 18:00</p>
-            <p class="text-gray-500 mt-0.5">Duminică: Închis</p>
+            <p class="font-bold text-white mt-1">Miercuri – Sâmbătă: 10:00 – 21:00</p>
+            <p class="font-bold text-white">Duminică: 10:00 – 18:00</p>
+            <p class="text-gray-500 mt-0.5">Luni – Marți: Închis</p>
           </div>
           <div class="p-4 rounded-2xl bg-black/35 border border-white/10">
             <p class="text-gray-400">Contact rapid</p>
-            <p id="location-phone-text" class="font-bold text-white mt-1">07XX XXX XXX</p>
-            <p class="text-gray-300 mt-0.5">contact@barberzen.ro</p>
+            <p id="location-phone-text" class="font-bold text-white mt-1">0728 510 009</p>
+            <p class="text-gray-300 mt-0.5">BarberZen.oficial@gmail.com</p>
             <p class="text-[#2DD4BF] mt-0.5">@barberzen.ro</p>
           </div>
         </div>
@@ -757,7 +741,7 @@
             <span>Deschide în Google Maps</span>
             <span>↗</span>
           </a>
-          <a id="whatsapp-link-btn" href="https://wa.me/40700000000" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2 transition">
+          <a id="whatsapp-link-btn" href="https://wa.me/40728510009" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2 transition">
             <span>Scrie pe WhatsApp</span>
           </a>
         </div>
@@ -776,7 +760,7 @@
             <div class="w-16 h-16 rounded-full bg-[#D49A5A]/15 border border-[#D49A5A]/40 flex items-center justify-center relative">
               <div class="w-4 h-4 rounded-full bg-[#D49A5A] shadow-[0_0_20px_#D49A5A]"></div>
             </div>
-            <p class="text-sm font-bold text-white mt-3">BARBERZEN SALON</p>
+            <p class="text-sm font-bold text-white mt-3">BARBERZEN</p>
             <p class="text-xs text-gray-400">Strada Silvia nr. 9</p>
           </div>
 
@@ -793,7 +777,7 @@
   <footer class="bg-[#07080A] border-t border-white/[0.08] pt-14 pb-10 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto">
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/[0.08]">
-        
+
         <!-- Col 1: Brand -->
         <div class="space-y-3">
           <span class="font-display text-xl font-bold tracking-wider text-white block">BARBER<span class="text-[#D49A5A]">ZEN</span></span>
@@ -868,7 +852,7 @@
       <div class="p-4 rounded-2xl bg-[#0A0B0E] border border-white/10 space-y-2 text-xs">
         <div class="flex justify-between">
           <span class="text-gray-400">Pachet selectat:</span>
-          <span id="modal-service-name" class="font-bold text-white">Modern (40 min)</span>
+          <span id="modal-service-name" class="font-bold text-white">Modern (30 min)</span>
         </div>
         <div class="flex justify-between">
           <span class="text-gray-400">Tarif la salon:</span>
@@ -885,11 +869,11 @@
       </div>
 
       <div class="space-y-2.5">
-        <a id="tidycal-redirect-btn" href="https://tidycal.com" target="_blank" rel="noopener noreferrer" class="btn-copper w-full py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
+        <a id="tidycal-redirect-btn" href="https://tidycal.com/barberzenoficial/30" target="_blank" rel="noopener noreferrer" class="btn-copper w-full py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
           <span>Alege ora exactă în calendar</span>
           <span>↗</span>
         </a>
-        <a id="modal-wa-btn" href="https://wa.me/40700000000" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-gray-200 flex items-center justify-center gap-2 transition">
+        <a id="modal-wa-btn" href="https://wa.me/40728510009" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-gray-200 flex items-center justify-center gap-2 transition">
           <span>Programează-te rapid pe WhatsApp</span>
         </a>
       </div>
@@ -916,23 +900,43 @@
 
   <script>
     // =========================================================================
-    // CONFIGURARE CENTRALIZATĂ BARBERZEN (Modifică aici datele tale reale)
+    // CONFIGURARE CENTRALIZATĂ BARBERZEN
     // =========================================================================
     const CONFIG = {
-      tidycalUrl: 'https://tidycal.com', // Înlocuiește cu link-ul tău exact TidyCal (ex: https://tidycal.com/barberzen)
-      phoneDisplay: '07XX XXX XXX',      // Numărul afișat pe site
-      phoneRaw: '+40700000000',          // Numărul pentru apel direct
-      whatsappNumber: '40700000000',     // Numărul WhatsApp fără + (ex: 40722123456)
+      tidycalUrl: 'https://tidycal.com/barberzenoficial/30',
+      phoneDisplay: '0728 510 009',
+      phoneRaw: '+40728510009',
+      whatsappNumber: '40728510009',
       address: 'Strada Silvia nr. 9, Sector 2, București',
       companyFooter: '© 2026 BARBERZEN • Strada Silvia nr. 9, Sector 2, București. Toate drepturile rezervate.'
     };
 
-    // Date pachete
+    // Date pachete + link-uri directe TidyCal per serviciu
     const PACKAGES = {
-      basic: { name: 'Basic', price: 35, duration: '30 min' },
-      modern: { name: 'Modern', price: 50, duration: '40 min' },
-      premium: { name: 'Premium', price: 75, duration: '55 min' },
-      ultimate: { name: 'Ultimate', price: 100, duration: '70 min' }
+      basic: {
+        name: 'Basic',
+        price: 35,
+        duration: '20 min',
+        tidycalUrl: 'https://tidycal.com/barberzenoficial/20'
+      },
+      modern: {
+        name: 'Modern',
+        price: 50,
+        duration: '30 min',
+        tidycalUrl: 'https://tidycal.com/barberzenoficial/30'
+      },
+      premium: {
+        name: 'Premium',
+        price: 75,
+        duration: '40 min',
+        tidycalUrl: 'https://tidycal.com/barberzenoficial/40'
+      },
+      ultimate: {
+        name: 'Ultimate',
+        price: 100,
+        duration: '50 min',
+        tidycalUrl: 'https://tidycal.com/barberzenoficial/50'
+      }
     };
 
     // Catalog Lookbook
@@ -958,11 +962,11 @@
       {
         id: 'fade-beard-ritual',
         category: 'beard',
-        categoryLabel: 'Tuns + Barbă',
-        title: 'Fade + Sculptare Barbă',
+        categoryLabel: 'Tuns + Spalat',
+        title: 'Fade + Spalat + Masaj + Aranjat',
         recommendedPkg: 'premium',
         pkgLabel: 'Recomandat: Premium (75 lei)',
-        desc: 'Contur precis al bărbii cu briciul, prosop cald și armonizare cu linia tunsorii.'
+        desc: 'Contur precis și armonizare a bărbii cu linia tunsorii, spălat, masaj relaxant și styling.'
       },
       {
         id: 'taper-fade',
@@ -986,10 +990,10 @@
         id: 'zen-ultimate-groom',
         category: 'beard',
         categoryLabel: 'Ritual Complet',
-        title: 'Executive Groom & Hot Towel',
+        title: 'Zen Ritual Complet',
         recommendedPkg: 'ultimate',
         pkgLabel: 'Recomandat: Ultimate (100 lei)',
-        desc: 'Tuns, barbă, tratament facial cu abur și masaj capilar pentru un refresh total.'
+        desc: 'Tuns personalizat, spălat și masaj relaxant, îngrijirea completă a bărbii și styling final.'
       }
     ];
 
@@ -1013,7 +1017,7 @@
       document.getElementById('quick-duration').textContent = `Durată: ${pkg.duration} • Str. Silvia nr. 9`;
     }
 
-    // Deschide modalul de programare cu pachetul ales
+    // Deschide modalul de programare cu pachetul și calendarul TidyCal ales
     function openBookingModal(pkgKey = 'modern', dayPref = 'Mâine') {
       const pkg = PACKAGES[pkgKey] || PACKAGES.modern;
       document.getElementById('modal-service-name').textContent = `${pkg.name} (${pkg.duration})`;
@@ -1022,7 +1026,7 @@
 
       const waMsg = `Salut BarberZen! Vreau o programare pentru pachetul ${pkg.name} (${pkg.price} lei) — preferință: ${dayPref}.`;
       document.getElementById('modal-wa-btn').href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
-      document.getElementById('tidycal-redirect-btn').href = CONFIG.tidycalUrl;
+      document.getElementById('tidycal-redirect-btn').href = pkg.tidycalUrl || CONFIG.tidycalUrl;
 
       document.getElementById('booking-modal').classList.remove('hidden');
     }
@@ -1043,6 +1047,7 @@
       document.getElementById('modal-service-name').textContent = planTitle;
       document.getElementById('modal-service-price').textContent = planPrice;
       document.getElementById('modal-day-pref').textContent = 'Activare la prima vizită';
+      document.getElementById('tidycal-redirect-btn').href = CONFIG.tidycalUrl;
 
       const waMsg = `Salut BarberZen! Mă interesează ${planTitle} (${planPrice}).`;
       document.getElementById('modal-wa-btn').href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
