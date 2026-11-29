@@ -566,7 +566,7 @@
       </div>
 
       <div id="site-booking-success-banner" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/50 p-3.5 text-xs text-emerald-300 font-bold leading-relaxed">
-        PROGRAMAREA DVA A FOST EFECTUATA CU SUCCES
+        PROGRAMAREA DVS. A FOST EFECTUATĂ CU SUCCES
       </div>
       <p id="site-booking-msg" class="text-xs text-[#2DD4BF] min-h-[16px]"></p>
 
@@ -590,10 +590,21 @@
 
   <script>
     const CALENDAR_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwVkVJxzpp3MX1YGxcxSydLER3tJeioKSfmlRYXY9Gy9li5-ZxihPjx3rqLOH6ygvg3w/exec";
+    // Unele medii (iframe/preview/browsere integrate) interceptează fetch și nu pot clona obiecte Headers
+    function bzSafeFetch(input, init) {
+      init = init || {};
+      if (typeof Headers !== "undefined" && init.headers instanceof Headers) {
+        const plain = {};
+        init.headers.forEach((v, k) => { plain[k] = v; });
+        init = Object.assign({}, init, { headers: plain });
+      }
+      if (typeof Request !== "undefined" && input instanceof Request) input = input.url;
+      return fetch(input, init);
+    }
     const SITE_SB = (window.supabase && typeof window.supabase.createClient === "function")
       ? window.supabase.createClient(
           "https://vietdqcdjvkzuvzgzulw.supabase.co",
-          "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V"
+          "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V", { global: { fetch: bzSafeFetch } }
         )
       : null;
 
@@ -620,7 +631,7 @@
       { id: 3, title: "Textured Crop", category: "crop", pkg: "modern", tag: "Modern • 50 lei" },
       { id: 4, title: "Ritual Complet Tuns + Barbă", category: "beard", pkg: "ultimate", tag: "Ultimate • 100 lei" },
       { id: 5, title: "Tuns Clasic din Foarfecă", category: "classic", pkg: "basic", tag: "Basic • 35 lei" },
-      { id: 6, title: "Fade + Spălat & Styling", category: "beard", pkg: "premium", tag: "Premium • 75 lei" }
+      { id: 6, title: "Fade + Spălat & Styling", category: "fade", pkg: "premium", tag: "Premium • 75 lei" }
     ];
 
     function buildSiteDays() {
@@ -632,7 +643,8 @@
         const d = new Date(now);
         d.setDate(now.getDate() + i);
         const dow = d.getDay();
-        const sched = WORK_SCHEDULE[dow];
+        let sched = WORK_SCHEDULE[dow];
+        if (i === 0 && sched && now.getHours()*60 + now.getMinutes() + 35 > timeToMinutes(sched.end)) sched = null;
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, "0");
         const dd = String(d.getDate()).padStart(2, "0");
@@ -690,35 +702,31 @@
       }
     }
 
-    function computeChainedSlots(isoDateStr, durationMin, busyIntervals, selectedStartSlot) {
+    function minutesNowIfToday(isoDate) {
+      const n = new Date();
+      const iso = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+      return iso === isoDate ? n.getHours()*60 + n.getMinutes() + 15 : 0;
+    }
+
+    function computeChainedSlots(isoDateStr, durationMin, busyIntervals) {
       const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
       const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
       const schedule = WORK_SCHEDULE[dayOfWeek];
       if (!schedule) return [];
-
       const workStart = timeToMinutes(schedule.start);
       const workEnd = timeToMinutes(schedule.end);
       const dur = parseInt(durationMin, 10) || 30;
+      const minStart = minutesNowIfToday(isoDateStr);
       const busy = (busyIntervals || []).slice().sort((a, b) => a.start - b.start);
-
-      const slotsMin = [];
+      const out = [];
       let cursor = workStart;
-
       while (cursor + dur <= workEnd) {
         const overlap = busy.find((iv) => cursor < iv.end && (cursor + dur) > iv.start);
-        if (overlap) {
-          cursor = overlap.end;
-          continue;
-        }
-        slotsMin.push(cursor);
-        if (selectedStartSlot && timeToMinutes(selectedStartSlot) === cursor) {
-          cursor = cursor + dur;
-        } else {
-          cursor = cursor + 20;
-        }
+        if (overlap) { cursor = overlap.end; continue; }
+        if (cursor >= minStart) out.push(cursor);
+        cursor += 20;
       }
-
-      return slotsMin.map(minutesToTime);
+      return out.map(minutesToTime);
     }
 
     function scrollSiteDays(delta) {
@@ -751,6 +759,13 @@
     }
 
     function renderSiteDaysStrip() {
+      const strip = document.getElementById("site-days-strip");
+      const x = strip ? strip.scrollLeft : 0;
+      renderSiteDaysStripInner();
+      if (strip) strip.scrollLeft = x;
+    }
+
+    function renderSiteDaysStripInner() {
       const strip = document.getElementById("site-days-strip");
       const badge = document.getElementById("site-day-status-badge");
       if (!strip) return;
@@ -874,26 +889,24 @@
       document.getElementById("modal-subtitle").textContent = `Pachet selectat: ${pkg.label}`;
     }
 
+    let siteReqId = 0;
     async function loadSiteBookedSlots() {
+      const reqId = ++siteReqId;
       const activeDay = SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0];
-      siteBusyIntervals = [];
+      let busy = [];
       if (activeDay && !activeDay.closed) {
-        const gcalBusy = await fetchGoogleCalendarBusy(activeDay.isoDate);
+        const gcalP = fetchGoogleCalendarBusy(activeDay.isoDate);
         let dbBusy = [];
         if (SITE_SB) {
-          const { data } = await SITE_SB
-            .from("bookings")
-            .select("booking_time, duration_min")
-            .eq("booking_date", activeDay.isoDate)
-            .neq("status", "cancelled");
-          dbBusy = (data || []).map((b) => {
-            const s = timeToMinutes(b.booking_time);
-            const dur = parseInt(b.duration_min, 10) || 30;
-            return { start: s, end: s + dur };
-          });
+          try {
+            const { data } = await SITE_SB.from("bookings").select("booking_time, duration_min").eq("booking_date", activeDay.isoDate).neq("status", "cancelled");
+            dbBusy = (data || []).map((b) => { const s = timeToMinutes(b.booking_time); return { start: s, end: s + (parseInt(b.duration_min, 10) || 30) }; });
+          } catch (_e) {}
         }
-        siteBusyIntervals = [...gcalBusy, ...dbBusy];
+        busy = [...(await gcalP), ...dbBusy];
       }
+      if (reqId !== siteReqId) return;
+      siteBusyIntervals = busy;
       syncSiteSlotDropdown();
     }
 
@@ -917,6 +930,15 @@
     }
 
     function openBookingModalFromQuick() {
+      const choice = document.getElementById("quick-day")?.value;
+      const open = SITE_DAYS.filter((x) => !x.closed);
+      const dow = (x) => new Date(x.isoDate + "T12:00:00").getDay();
+      let pick = null;
+      if (choice === "Astăzi") pick = open.find((x) => x.index === 0);
+      else if (choice === "Mâine") pick = open.find((x) => x.index >= 1);
+      else if (choice === "Weekend") pick = open.find((x) => dow(x) === 6);
+      pick = pick || open[0];
+      if (pick) { selectedSiteDayIndex = pick.index; selectedSiteSlot = null; }
       openBookingModal();
     }
 
@@ -972,11 +994,18 @@
         return;
       }
 
+      if (!/^[+0-9][0-9 ()+.-]{8,}$/.test(phone) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        if (msg) msg.textContent = "Verifică telefonul și emailul — par introduse greșit.";
+        return;
+      }
+
       const btn = document.getElementById("site-submit-booking-btn");
       btn.disabled = true;
       btn.textContent = "Se confirmă...";
 
-      const { error } = await SITE_SB.rpc("create_booking", {
+      let error = null;
+      try {
+        ({ error } = await SITE_SB.rpc("create_booking", {
         p_source: "site",
         p_client_name: name,
         p_client_phone: phone,
@@ -986,19 +1015,27 @@
         p_duration_min: pkg.duration,
         p_booking_date: activeDay.isoDate,
         p_booking_time: timeVal
-      });
+      }));
+      } catch (e) {
+        error = e;
+      }
 
       btn.disabled = false;
       btn.textContent = "Confirmă programarea";
 
       if (error) {
-        if (msg) msg.textContent = error.message;
+        if (msg) {
+          const netErr = /failed to fetch|networkerror|load failed/i.test(error.message || "");
+          msg.textContent = netErr
+            ? "Nu s-a putut contacta serverul. Verifică internetul și încearcă din nou sau sună la 0728 510 009."
+            : error.message;
+        }
         await loadSiteBookedSlots();
         return;
       }
 
       if (banner) {
-        banner.textContent = `PROGRAMAREA DVA A FOST EFECTUATA CU SUCCES — ${activeDay.dateLabel} (${activeDay.isoDate}), ora ${timeVal}, pachet ${pkg.name} (${pkg.price} lei).`;
+        banner.textContent = `PROGRAMAREA DVS. A FOST EFECTUATĂ CU SUCCES — ${activeDay.dateLabel} (${activeDay.isoDate}), ora ${timeVal}, pachet ${pkg.name} (${pkg.price} lei).`;
         banner.classList.remove("hidden");
       }
       if (msg) msg.textContent = "Confirmarea a fost trimisă către calendar și pe adresa ta de email.";
