@@ -552,12 +552,8 @@
         <div class="flex items-center justify-between gap-2 text-[11px]">
           <span class="font-bold uppercase tracking-wider text-gray-300">Alege ziua</span>
           <span id="site-day-status-badge" class="font-semibold text-[#2DD4BF] truncate">Deschis</span>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="scrollSiteDays(-220)" aria-label="Zile anterioare" class="w-6 h-6 rounded-lg bg-white/[0.07] hover:bg-[#D49A5A] hover:text-[#0A0B0E] text-gray-200 font-bold text-xs cursor-pointer">←</button>
-            <button type="button" onclick="scrollSiteDays(220)" aria-label="Zile următoare" class="w-6 h-6 rounded-lg bg-white/[0.07] hover:bg-[#D49A5A] hover:text-[#0A0B0E] text-gray-200 font-bold text-xs cursor-pointer">→</button>
-          </div>
         </div>
-        <div id="site-days-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 cursor-grab select-none"></div>
+        <div id="site-days-strip" class="select-none"></div>
       </div>
 
       <div>
@@ -665,6 +661,7 @@
       const firstOpen = SITE_DAYS.findIndex((x) => !x.closed);
       return firstOpen >= 0 ? firstOpen : 0;
     })();
+    let siteCalView = null;
     let selectedSiteSlot = null;
     let siteBusyIntervals = [];
     let isUpdatingSiteSelect = false;
@@ -729,6 +726,16 @@
       return out.map(minutesToTime);
     }
 
+    function shiftSiteMonth(delta) {
+      const ym = (iso) => ({ y: parseInt(iso.slice(0, 4), 10), m: parseInt(iso.slice(5, 7), 10) - 1 });
+      let { y, m } = siteCalView || ym((SITE_DAYS[selectedSiteDayIndex] || SITE_DAYS[0]).isoDate);
+      m += delta;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      siteCalView = { y, m };
+      renderSiteDaysStrip();
+    }
+
     function scrollSiteDays(delta) {
       const strip = document.getElementById("site-days-strip");
       if (strip) strip.scrollBy({ left: delta, behavior: "smooth" });
@@ -780,26 +787,41 @@
           : "font-semibold text-[#2DD4BF] truncate";
       }
 
-      strip.innerHTML = SITE_DAYS.map((d) => {
-        const isSel = d.index === selectedSiteDayIndex;
-        const cls = d.closed
-          ? "px-3 py-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.05] text-rose-300/60 opacity-60 cursor-not-allowed shrink-0 text-center min-w-[78px]"
-          : (isSel
-              ? "px-3 py-2 rounded-xl border border-[#D49A5A] bg-[#D49A5A] text-[#0A0B0E] font-bold shrink-0 text-center min-w-[78px] cursor-pointer"
-              : "px-3 py-2 rounded-xl border border-white/10 bg-[#12141A] hover:border-[#D49A5A]/50 text-gray-200 shrink-0 text-center min-w-[78px] cursor-pointer");
+      const MONTHS = ["Ianuarie","Februarie","Martie","Aprilie","Mai","Iunie","Iulie","August","Septembrie","Octombrie","Noiembrie","Decembrie"];
+      const DOW = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"];
+      const ym = (iso) => ({ y: parseInt(iso.slice(0, 4), 10), m: parseInt(iso.slice(5, 7), 10) - 1 });
+      const lo = ym(SITE_DAYS[0].isoDate), hi = ym(SITE_DAYS[SITE_DAYS.length - 1].isoDate);
+      if (!siteCalView) siteCalView = ym(activeDay.isoDate);
+      const { y, m } = siteCalView;
+      const cur = y * 12 + m;
+      const byIso = {};
+      SITE_DAYS.forEach((d) => { byIso[d.isoDate] = d; });
+      const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+      const total = new Date(y, m + 1, 0).getDate();
 
-        return `
-          <button
-            type="button"
-            ${d.closed ? "disabled" : ""}
-            onclick="selectSiteDay(${d.index})"
-            class="${cls}"
-          >
-            <span class="block text-[10px] uppercase tracking-wider ${isSel && !d.closed ? "text-[#0A0B0E]/80 font-extrabold" : (d.closed ? "text-rose-400" : "text-[#2DD4BF]")}">${d.closed ? "Închis" : d.dayName}</span>
-            <span class="block text-xs mt-0.5">${d.dateLabel}</span>
-          </button>
-        `;
-      }).join("");
+      let cells = DOW.map((n) => `<div class="text-center text-[10px] font-bold text-gray-500 pb-1">${n}</div>`).join("");
+      for (let i = 0; i < offset; i++) cells += `<div></div>`;
+      for (let day = 1; day <= total; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const d = byIso[iso];
+        const base = "aspect-square rounded-lg flex items-center justify-center text-sm";
+        if (!d) { cells += `<div class="${base} text-gray-600">${day}</div>`; continue; }
+        if (d.closed) { cells += `<div class="${base} text-rose-300/40 line-through">${day}</div>`; continue; }
+        const isSel = d.index === selectedSiteDayIndex;
+        const cls = isSel
+          ? "bg-[#D49A5A] text-[#0A0B0E] font-extrabold border border-[#D49A5A]"
+          : "bg-white/[0.05] text-gray-100 font-semibold border " + (d.index === 0 ? "border-[#2DD4BF]" : "border-white/10") + " hover:border-[#D49A5A]/60";
+        cells += `<button type="button" onclick="selectSiteDay(${d.index})" class="${base} ${cls} cursor-pointer">${day}</button>`;
+      }
+
+      strip.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="shiftSiteMonth(-1)" aria-label="Luna anterioară" ${cur <= lo.y * 12 + lo.m ? "disabled" : ""} class="w-8 h-8 rounded-full bg-white/[0.07] text-gray-200 disabled:opacity-25 cursor-pointer">‹</button>
+          <span class="text-sm font-bold text-white">${MONTHS[m]} ${y}</span>
+          <button type="button" onclick="shiftSiteMonth(1)" aria-label="Luna următoare" ${cur >= hi.y * 12 + hi.m ? "disabled" : ""} class="w-8 h-8 rounded-full bg-white/[0.07] text-gray-200 disabled:opacity-25 cursor-pointer">›</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1">${cells}</div>
+        <p class="text-[10px] text-gray-500 mt-2">Zilele tăiate sunt închise.</p>`;
     }
 
     function syncSiteSlotDropdown() {
@@ -920,6 +942,7 @@
     }
 
     function openBookingModal() {
+      siteCalView = null;
       updateQuickSummary();
       renderSiteDaysStrip();
       const banner = document.getElementById("site-booking-success-banner");
@@ -1081,7 +1104,6 @@
     updateQuickSummary();
     renderLookbook("all");
     renderSiteDaysStrip();
-    enableDragScroll(document.getElementById("site-days-strip"));
     loadSiteBookedSlots();
   </script>
 </body>
