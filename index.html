@@ -65,6 +65,41 @@
     .sticky-footer-shadow {
       box-shadow: 0 -6px 18px -2px rgba(0, 0, 0, 0.65);
     }
+
+    /* Print / PDF Clean Report Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      header,
+      #utility-bar,
+      #kpi-section,
+      #main-table-section,
+      footer,
+      #toast-container,
+      #confirm-modal,
+      #print-report-modal .no-print {
+        display: none !important;
+      }
+      #print-report-modal {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #print-report-card {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-zen-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
@@ -93,6 +128,35 @@
         <button id="modal-confirm-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-lg shadow-rose-900/30 transition">
           Confirmă
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable / PDF Preview Report Modal -->
+  <div id="print-report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
+    <div id="print-report-card" class="bg-white text-slate-900 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Top Action Bar (Hidden on Print) -->
+      <div class="no-print bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span class="font-bold text-sm">Previzualizare Raport Lunar (Print / Salvare PDF)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="trigger-print-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Printează / Salvează PDF
+          </button>
+          <button id="close-print-modal-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">
+            Închide
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Printable Content -->
+      <div id="print-report-body" class="p-4 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-900">
+        <!-- Populated dynamically via JS -->
       </div>
     </div>
   </div>
@@ -151,7 +215,7 @@
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
 
     <!-- Quick Summary KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Rezumat lunar">
+    <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Rezumat lunar">
       <!-- Total Luna -->
       <div class="bg-zen-card border border-amber-500/30 rounded-2xl p-4 relative overflow-hidden">
         <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-amber-500/10 blur-xl pointer-events-none"></div>
@@ -194,19 +258,33 @@
       </div>
     </section>
 
-    <!-- Utility Bar: Backup, Export CSV/JSON, Import, Reset -->
-    <section class="bg-zen-card border border-zen-border rounded-2xl p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+    <!-- Utility Bar: Excel, CSV RO, Print/PDF, Backup JSON, Import, Reset -->
+    <section id="utility-bar" class="bg-zen-card border border-zen-border rounded-2xl p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-xs text-slate-300">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>Glisează tabelul stânga ↔ dreapta pe mobil. Modificările se salvează automat.</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="export-excel-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/50 text-xs font-bold transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Export Excel (.xls)
+        </button>
+
         <button id="export-csv-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zen-elevated hover:bg-slate-700 text-slate-200 border border-zen-border text-xs font-semibold transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          Export CSV (Excel)
+          Export CSV (Excel RO)
+        </button>
+
+        <button id="print-report-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zen-elevated hover:bg-slate-700 text-slate-200 border border-zen-border text-xs font-semibold transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Raport / Print (PDF)
         </button>
 
         <button id="export-json-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zen-elevated hover:bg-slate-700 text-slate-200 border border-zen-border text-xs font-semibold transition">
@@ -234,7 +312,7 @@
     </section>
 
     <!-- Main Data Table Container -->
-    <section class="bg-zen-card border border-zen-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+    <section id="main-table-section" class="bg-zen-card border border-zen-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
       <div class="overflow-x-auto max-h-[72vh] relative">
         <table class="w-full border-collapse text-left min-w-[980px]">
           <!-- Table Header -->
@@ -434,10 +512,18 @@
       const footGrandTotal = document.getElementById('foot-grand-total');
 
       // Action Buttons
+      const exportExcelBtn = document.getElementById('export-excel-btn');
       const exportCsvBtn = document.getElementById('export-csv-btn');
+      const printReportBtn = document.getElementById('print-report-btn');
       const exportJsonBtn = document.getElementById('export-json-btn');
       const importJsonInput = document.getElementById('import-json-input');
       const resetMonthBtn = document.getElementById('reset-month-btn');
+
+      // Print Report Modal Elements
+      const printReportModal = document.getElementById('print-report-modal');
+      const printReportBody = document.getElementById('print-report-body');
+      const triggerPrintBtn = document.getElementById('trigger-print-btn');
+      const closePrintModalBtn = document.getElementById('close-print-modal-btn');
 
       // Modal Elements
       const confirmModal = document.getElementById('confirm-modal');
@@ -993,79 +1079,432 @@
       });
 
       /**
-       * Export CSV (Excel friendly with UTF-8 BOM and semicolon/comma support)
+       * Helper: Build Structured Monthly Report Dataset for Excel, CSV RO & Print/PDF
+       */
+      function buildMonthlyReportData() {
+        const year = state.selectedYear;
+        const month = state.selectedMonth;
+        const monthName = MONTHS_RO[month];
+        const monthKey = getMonthKey(year, month);
+        const totalDays = getDaysInMonth(year, month);
+        const mm = String(month + 1).padStart(2, '0');
+
+        const rows = [];
+        const totals = {
+          basicCount: 0,
+          basicLei: 0,
+          modernCount: 0,
+          modernLei: 0,
+          premiumCount: 0,
+          premiumLei: 0,
+          ultimateCount: 0,
+          ultimateLei: 0,
+          totalServices: 0,
+          totalBrut: 0,
+          totalCard: 0,
+          totalCash: 0,
+          activeDays: 0,
+        };
+
+        for (let day = 1; day <= totalDays; day++) {
+          const dd = String(day).padStart(2, '0');
+          const dateStr = `${dd}.${mm}.${year}`;
+          const weekdayIdx = new Date(year, month, day).getDay();
+          const weekday = WEEKDAYS_SHORT_RO[weekdayIdx];
+          const isWeekend = weekdayIdx === 0 || weekdayIdx === 6;
+
+          const d = getDayData(monthKey, day);
+          const basicLei = d.basic * PRICES.basic;
+          const modernLei = d.modern * PRICES.modern;
+          const premiumLei = d.premium * PRICES.premium;
+          const ultimateLei = d.ultimate * PRICES.ultimate;
+          const { totalDay, cashDay, serviceCount } = computeDayMetrics(d);
+
+          if (serviceCount > 0 || d.card > 0) {
+            totals.activeDays++;
+          }
+
+          totals.basicCount += d.basic;
+          totals.basicLei += basicLei;
+          totals.modernCount += d.modern;
+          totals.modernLei += modernLei;
+          totals.premiumCount += d.premium;
+          totals.premiumLei += premiumLei;
+          totals.ultimateCount += d.ultimate;
+          totals.ultimateLei += ultimateLei;
+          totals.totalServices += serviceCount;
+          totals.totalBrut += totalDay;
+          totals.totalCard += d.card;
+          totals.totalCash += cashDay;
+
+          rows.push({
+            day,
+            dateStr,
+            weekday,
+            isWeekend,
+            basicCount: d.basic,
+            basicLei,
+            modernCount: d.modern,
+            modernLei,
+            premiumCount: d.premium,
+            premiumLei,
+            ultimateCount: d.ultimate,
+            ultimateLei,
+            totalDay,
+            card: d.card,
+            cashDay,
+          });
+        }
+
+        return { year, month, monthName, totalDays, rows, totals };
+      }
+
+      /**
+       * 1. Export Formatted Excel (.xls) — Opens directly in Excel, Google Sheets & Mobile as a styled table
+       */
+      exportExcelBtn.addEventListener('click', () => {
+        try {
+          const { year, monthName, totalDays, rows, totals } = buildMonthlyReportData();
+          const generatedAt = new Date().toLocaleString('ro-RO');
+
+          const tableRowsHtml = rows
+            .map((r) => {
+              const rowBg = r.isWeekend ? '#f8fafc' : '#ffffff';
+              const cashColor = r.cashDay < 0 ? '#dc2626' : r.cashDay > 0 ? '#047857' : '#334155';
+              return `
+                <tr style="background-color:${rowBg};">
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center; font-weight:bold;">${r.day}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center;">${r.dateStr}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center; color:${r.isWeekend ? '#b45309' : '#334155'};">${r.weekday}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center;">${r.basicCount}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; color:#475569;">${r.basicLei}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center;">${r.modernCount}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; color:#475569;">${r.modernLei}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center;">${r.premiumCount}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; color:#475569;">${r.premiumLei}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center;">${r.ultimateCount}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; color:#475569;">${r.ultimateLei}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; font-weight:bold; background-color:#fffbeb; color:#92400e;">${r.totalDay}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; font-weight:bold; background-color:#f0f9ff; color:#0369a1;">${r.card}</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:right; font-weight:bold; background-color:#ecfdf5; color:${cashColor};">${r.cashDay}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          const excelHtml = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+              <!--[if gte mso 9]>
+              <xml>
+                <x:ExcelWorkbook>
+                  <x:ExcelWorksheets>
+                    <x:ExcelWorksheet>
+                      <x:Name>${monthName} ${year}</x:Name>
+                      <x:WorksheetOptions>
+                        <x:DisplayGridlines/>
+                      </x:WorksheetOptions>
+                    </x:ExcelWorksheet>
+                  </x:ExcelWorksheets>
+                </x:ExcelWorkbook>
+              </xml>
+              <![endif]-->
+              <style>
+                body, table, td, th { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+              </style>
+            </head>
+            <body>
+              <table>
+                <tr>
+                  <td colspan="14" style="font-size:16pt; font-weight:bold; background-color:#0f172a; color:#fbbf24; padding:12px 10px; border:1px solid #0f172a;">
+                    RAPORT ÎNCASĂRI ZILNICE - ${monthName.toUpperCase()} ${year} (BarberZen)
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="14" style="font-size:10pt; color:#475569; padding:6px 10px; background-color:#f1f5f9; border:1px solid #cbd5e1;">
+                    Tarife: Basic = 35 lei | Modern = 50 lei | Premium = 75 lei | Ultimate = 100 lei • Generat la: ${generatedAt}
+                  </td>
+                </tr>
+                <tr><td colspan="14" style="height:8px;"></td></tr>
+                <thead>
+                  <tr style="background-color:#1e293b; color:#ffffff; font-weight:bold; text-align:center;">
+                    <th style="border:1px solid #0f172a; padding:8px;">Ziua</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Data</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Zi Săptămână</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Basic (35 lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Total Basic (lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Modern (50 lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Total Modern (lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Premium (75 lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Total Premium (lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Ultimate (100 lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px;">Total Ultimate (lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px; background-color:#b45309;">Total Încasări Zi (lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px; background-color:#0369a1;">Încasat Card POS (lei)</th>
+                    <th style="border:1px solid #0f172a; padding:8px; background-color:#047857;">De Pus Cash (lei)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tableRowsHtml}
+                </tbody>
+                <tfoot>
+                  <tr style="background-color:#fef3c7; font-weight:bold; font-size:11.5pt;">
+                    <td colspan="3" style="border:2px solid #0f172a; padding:9px 8px; text-align:left; color:#0f172a;">
+                      TOTAL LUNĂ (${monthName.toUpperCase()} ${year})
+                    </td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.basicCount}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.basicLei}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.modernCount}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.modernLei}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.premiumCount}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.premiumLei}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.ultimateCount}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.ultimateLei}</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#fde68a; color:#78350f;">${totals.totalBrut} lei</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#bae6fd; color:#0c4a6e;">${totals.totalCard} lei</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#a7f3d0; color:#064e3b;">${totals.totalCash} lei</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              <br/>
+
+              <table>
+                <tr>
+                  <td colspan="2" style="font-weight:bold; background-color:#1e293b; color:#ffffff; padding:7px 10px; border:1px solid #0f172a;">
+                    SUMAR LUNAR — ${monthName.toUpperCase()} ${year}
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#f8fafc;">Zile lucrate</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right;">${totals.activeDays} din ${totalDays} zile</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#f8fafc;">Total Servicii efectuate</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold;">${totals.totalServices} servicii</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#fffbeb; color:#92400e;">Total Încasat Brut</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold; background-color:#fffbeb; color:#92400e;">${totals.totalBrut} lei</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#f0f9ff; color:#0369a1;">Total Card POS</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold; background-color:#f0f9ff; color:#0369a1;">${totals.totalCard} lei</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#ecfdf5; color:#047857;">Total Cash (Numerar net)</td>
+                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold; background-color:#ecfdf5; color:#047857;">${totals.totalCash} lei</td>
+                </tr>
+              </table>
+            </body>
+            </html>
+          `;
+
+          const blob = new Blob(['\uFEFF' + excelHtml], {
+            type: 'application/vnd.ms-excel;charset=utf-8;',
+          });
+          triggerDownload(blob, `Raport_Incasari_${monthName}_${year}.xls`);
+          showToast(`Raportul Excel (.xls) pentru ${monthName} ${year} a fost descărcat!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Eroare la generarea fișierului Excel.', 'error');
+        }
+      });
+
+      /**
+       * 2. Export CSV Compatible with Excel Romania (Semicolon ';' separator + UTF-8 BOM)
        */
       exportCsvBtn.addEventListener('click', () => {
         try {
-          const year = state.selectedYear;
-          const month = state.selectedMonth;
-          const monthName = MONTHS_RO[month];
-          const monthKey = getMonthKey(year, month);
-          const totalDays = getDaysInMonth(year, month);
+          const { year, monthName, rows, totals } = buildMonthlyReportData();
+          const SEP = ';';
 
           const headers = [
-            'Ziua',
+            'Data',
             'Zi Saptamana',
-            'Basic (35 lei)',
-            'Modern (50 lei)',
-            'Premium (75 lei)',
-            'Ultimate (100 lei)',
-            'Total Zi (lei)',
-            'Incasat Card (lei)',
-            'Ramas Cash (lei)'
+            'Nr. Basic',
+            'Lei Basic',
+            'Nr. Modern',
+            'Lei Modern',
+            'Nr. Premium',
+            'Lei Premium',
+            'Nr. Ultimate',
+            'Lei Ultimate',
+            'Total Zi (Lei)',
+            'Incasat Card (Lei)',
+            'Ramas Cash (Lei)'
           ];
 
-          const lines = [headers.join(',')];
+          const lines = [headers.join(SEP)];
 
-          let totBasic = 0, totModern = 0, totPremium = 0, totUltimate = 0, totBrut = 0, totCard = 0, totCash = 0;
+          rows.forEach((r) => {
+            lines.push(
+              [
+                r.dateStr,
+                r.weekday,
+                r.basicCount,
+                r.basicLei,
+                r.modernCount,
+                r.modernLei,
+                r.premiumCount,
+                r.premiumLei,
+                r.ultimateCount,
+                r.ultimateLei,
+                r.totalDay,
+                r.card,
+                r.cashDay
+              ].join(SEP)
+            );
+          });
 
-          for (let day = 1; day <= totalDays; day++) {
-            const weekday = WEEKDAYS_SHORT_RO[new Date(year, month, day).getDay()];
-            const d = getDayData(monthKey, day);
-            const { totalDay, cashDay } = computeDayMetrics(d);
+          // Explicit Total Row
+          lines.push(
+            [
+              `TOTAL LUNA (${monthName} ${year})`,
+              `${totals.totalServices} servicii`,
+              totals.basicCount,
+              totals.basicLei,
+              totals.modernCount,
+              totals.modernLei,
+              totals.premiumCount,
+              totals.premiumLei,
+              totals.ultimateCount,
+              totals.ultimateLei,
+              totals.totalBrut,
+              totals.totalCard,
+              totals.totalCash
+            ].join(SEP)
+          );
 
-            totBasic += d.basic;
-            totModern += d.modern;
-            totPremium += d.premium;
-            totUltimate += d.ultimate;
-            totBrut += totalDay;
-            totCard += d.card;
-            totCash += cashDay;
-
-            lines.push([
-              day,
-              weekday,
-              d.basic,
-              d.modern,
-              d.premium,
-              d.ultimate,
-              totalDay,
-              d.card,
-              cashDay
-            ].join(','));
-          }
-
-          // Summary Row
-          lines.push([
-            'TOTAL LUNA',
-            `${monthName} ${year}`,
-            totBasic,
-            totModern,
-            totPremium,
-            totUltimate,
-            totBrut,
-            totCard,
-            totCash
-          ].join(','));
-
-          const csvContent = '\uFEFF' + lines.join('\n');
+          const csvContent = '\uFEFF' + lines.join('\r\n');
           const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-          triggerDownload(blob, `BarberZen_${monthName}_${year}.csv`);
-          showToast(`Fișierul CSV pentru ${monthName} ${year} a fost descărcat.`, 'success');
+          triggerDownload(blob, `BarberZen_${monthName}_${year}_RO.csv`);
+          showToast(`Fișierul CSV (Excel RO cu separator ;) pentru ${monthName} ${year} a fost descărcat.`, 'success');
         } catch (err) {
           console.error(err);
           showToast('Eroare la generarea fișierului CSV.', 'error');
         }
+      });
+
+      /**
+       * 3. Printable / PDF Report Modal Preview
+       */
+      printReportBtn.addEventListener('click', () => {
+        const { year, monthName, totalDays, rows, totals } = buildMonthlyReportData();
+        const generatedAt = new Date().toLocaleString('ro-RO');
+
+        const rowsHtml = rows
+          .map(
+            (r) => `
+            <tr class="${r.isWeekend ? 'bg-slate-50' : 'bg-white'} border-b border-slate-300 text-xs">
+              <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${r.day}</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.dateStr}</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center ${r.isWeekend ? 'text-amber-700 font-semibold' : 'text-slate-600'}">${r.weekday}</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.basicCount} <span class="text-slate-400">(${r.basicLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.modernCount} <span class="text-slate-400">(${r.modernLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.premiumCount} <span class="text-slate-400">(${r.premiumLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.ultimateCount} <span class="text-slate-400">(${r.ultimateLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold bg-amber-50 text-amber-900">${r.totalDay} lei</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-semibold bg-sky-50 text-sky-900">${r.card} lei</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold bg-emerald-50 ${r.cashDay < 0 ? 'text-rose-700' : 'text-emerald-900'}">${r.cashDay} lei</td>
+            </tr>
+          `
+          )
+          .join('');
+
+        printReportBody.innerHTML = `
+          <div class="mb-5 border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                RAPORT ÎNCASĂRI ZILNICE — ${monthName.toUpperCase()} ${year}
+              </h2>
+              <p class="text-xs text-slate-600 mt-0.5">
+                BarberZen • Basic (35 lei) • Modern (50 lei) • Premium (75 lei) • Ultimate (100 lei)
+              </p>
+            </div>
+            <div class="text-xs text-slate-500 sm:text-right">
+              <div>Generat: <strong>${generatedAt}</strong></div>
+              <div>Zile lucrate: <strong>${totals.activeDays} / ${totalDays}</strong></div>
+            </div>
+          </div>
+
+          <!-- Summary Boxes -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
+              <div class="text-[11px] uppercase font-bold text-slate-500">Total Servicii</div>
+              <div class="text-lg font-extrabold text-slate-900">${totals.totalServices}</div>
+            </div>
+            <div class="border border-amber-300 rounded-xl p-3 bg-amber-50">
+              <div class="text-[11px] uppercase font-bold text-amber-800">Total Încasări Brut</div>
+              <div class="text-lg font-extrabold text-amber-900">${formatLei(totals.totalBrut)}</div>
+            </div>
+            <div class="border border-sky-300 rounded-xl p-3 bg-sky-50">
+              <div class="text-[11px] uppercase font-bold text-sky-800">Încasat Card (POS)</div>
+              <div class="text-lg font-extrabold text-sky-900">${formatLei(totals.totalCard)}</div>
+            </div>
+            <div class="border border-emerald-300 rounded-xl p-3 bg-emerald-50">
+              <div class="text-[11px] uppercase font-bold text-emerald-800">Total Cash (De Pus)</div>
+              <div class="text-lg font-extrabold text-emerald-900">${formatLei(totals.totalCash)}</div>
+            </div>
+          </div>
+
+          <!-- Clean Report Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-400 text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="border border-slate-700 px-2 py-2 text-center">Ziua</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Data</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Zi Săpt.</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Basic (35)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Modern (50)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Premium (75)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Ultimate (100)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-right bg-amber-700">Total Zi</th>
+                  <th class="border border-slate-700 px-2 py-2 text-right bg-sky-800">Card POS</th>
+                  <th class="border border-slate-700 px-2 py-2 text-right bg-emerald-800">Rămas Cash</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+              <tfoot>
+                <tr class="bg-amber-100 font-extrabold text-slate-900 text-xs">
+                  <td colspan="3" class="border-2 border-slate-900 px-2 py-2.5 text-left">TOTAL LUNĂ (${monthName.toUpperCase()} ${year})</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.basicCount} (${totals.basicLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.modernCount} (${totals.modernLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.premiumCount} (${totals.premiumLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.ultimateCount} (${totals.ultimateLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-amber-200 text-amber-950">${formatLei(totals.totalBrut)}</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-sky-200 text-sky-950">${formatLei(totals.totalCard)}</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-emerald-200 text-emerald-950">${formatLei(totals.totalCash)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+
+        printReportModal.classList.remove('hidden');
+        printReportModal.classList.add('flex');
+      });
+
+      closePrintModalBtn.addEventListener('click', () => {
+        printReportModal.classList.add('hidden');
+        printReportModal.classList.remove('flex');
+      });
+
+      printReportModal.addEventListener('click', (e) => {
+        if (e.target === printReportModal) {
+          printReportModal.classList.add('hidden');
+          printReportModal.classList.remove('flex');
+        }
+      });
+
+      triggerPrintBtn.addEventListener('click', () => {
+        window.print();
       });
 
       /**
