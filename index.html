@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>BarberZen — Evidență Încasări Zilnice</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -33,7 +34,6 @@
     };
   </script>
   <style>
-    /* Custom scrollbars & number input cleanup */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -58,7 +58,6 @@
       -moz-appearance: textfield;
     }
 
-    /* Sticky column shadow indicator */
     .sticky-col-shadow {
       box-shadow: 4px 0 12px -2px rgba(0, 0, 0, 0.45);
     }
@@ -66,7 +65,6 @@
       box-shadow: 0 -6px 18px -2px rgba(0, 0, 0, 0.65);
     }
 
-    /* Print / PDF Clean Report Styles */
     @media print {
       body {
         background: #ffffff !important;
@@ -77,6 +75,7 @@
       #utility-bar,
       #kpi-section,
       #main-table-section,
+      #auth-screen,
       footer,
       #toast-container,
       #confirm-modal,
@@ -104,10 +103,59 @@
 </head>
 <body class="bg-zen-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
 
-  <!-- Toast Notification Container (Replaces alert) -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100%-2rem)]"></div>
 
-  <!-- Confirmation Modal (Replaces confirm) -->
+  <!-- Login Screen (Visible until authenticated) -->
+  <div id="auth-screen" class="fixed inset-0 z-40 flex items-center justify-center bg-zen-bg p-4">
+    <div class="bg-zen-card border border-zen-border rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-500/20">
+          BZ
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-white">BarberZen Cloud</h2>
+          <p class="text-xs text-slate-400">Autentifică-te pentru a accesa evidența încasărilor</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-4">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="email@exemplu.ro"
+            class="w-full bg-zen-bg border border-zen-border focus:border-amber-400 focus:ring-2 focus:ring-amber-500/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Parolă</label>
+          <input
+            id="login-password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full bg-zen-bg border border-zen-border focus:border-amber-400 focus:ring-2 focus:ring-amber-500/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+        </div>
+
+        <button
+          id="login-submit-btn"
+          type="submit"
+          class="mt-2 w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition"
+        >
+          Intră în evidență
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-zen-card border border-zen-border rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
       <div class="flex items-center gap-3 mb-3">
@@ -135,7 +183,6 @@
   <!-- Printable / PDF Preview Report Modal -->
   <div id="print-report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
     <div id="print-report-card" class="bg-white text-slate-900 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <!-- Top Action Bar (Hidden on Print) -->
       <div class="no-print bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -154,10 +201,7 @@
         </div>
       </div>
 
-      <!-- Report Printable Content -->
-      <div id="print-report-body" class="p-4 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-900">
-        <!-- Populated dynamically via JS -->
-      </div>
+      <div id="print-report-body" class="p-4 sm:p-8 overflow-y-auto flex-1 bg-white text-slate-900"></div>
     </div>
   </div>
 
@@ -172,8 +216,8 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">BarberZen</h1>
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-              Salvat local
+            <span id="sync-badge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+              Sincronizat Cloud
             </span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">Evidență încasări zilnice • Basic 35 • Modern 50 • Premium 75 • Ultimate 100</p>
@@ -189,13 +233,8 @@
             </svg>
           </button>
 
-          <select id="month-select" aria-label="Selectează luna" class="bg-transparent text-sm font-semibold text-white px-2 py-1.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
-            <!-- Populated via JS -->
-          </select>
-
-          <select id="year-select" aria-label="Selectează anul" class="bg-transparent text-sm font-semibold text-amber-400 px-2 py-1.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
-            <!-- Populated via JS -->
-          </select>
+          <select id="month-select" aria-label="Selectează luna" class="bg-transparent text-sm font-semibold text-white px-2 py-1.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"></select>
+          <select id="year-select" aria-label="Selectează anul" class="bg-transparent text-sm font-semibold text-amber-400 px-2 py-1.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"></select>
 
           <button id="next-month-btn" title="Luna următoare" class="p-2 rounded-lg hover:bg-zen-elevated text-slate-300 hover:text-white transition" aria-label="Luna următoare">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -207,6 +246,10 @@
         <button id="current-month-btn" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition">
           Luna curentă
         </button>
+
+        <button id="logout-btn" title="Deconectare" class="px-3 py-2 rounded-xl bg-zen-elevated hover:bg-slate-700 text-slate-300 border border-zen-border text-xs font-semibold transition">
+          Ieșire
+        </button>
       </div>
     </div>
   </header>
@@ -216,7 +259,6 @@
 
     <!-- Quick Summary KPI Cards -->
     <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Rezumat lunar">
-      <!-- Total Luna -->
       <div class="bg-zen-card border border-amber-500/30 rounded-2xl p-4 relative overflow-hidden">
         <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-amber-500/10 blur-xl pointer-events-none"></div>
         <div class="flex items-center justify-between mb-1">
@@ -227,7 +269,6 @@
         <div id="kpi-total-services" class="text-xs text-slate-400 mt-1">0 servicii efectuate</div>
       </div>
 
-      <!-- Total Card -->
       <div class="bg-zen-card border border-zen-border rounded-2xl p-4">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Card (POS)</span>
@@ -237,7 +278,6 @@
         <div id="kpi-card-percent" class="text-xs text-slate-400 mt-1">0% din încasări</div>
       </div>
 
-      <!-- Total Cash -->
       <div class="bg-zen-card border border-zen-border rounded-2xl p-4">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Cash</span>
@@ -247,7 +287,6 @@
         <div id="kpi-cash-percent" class="text-xs text-slate-400 mt-1">0% din încasări</div>
       </div>
 
-      <!-- Zile Active & Medie -->
       <div class="bg-zen-card border border-zen-border rounded-2xl p-4">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Zile Lucrate</span>
@@ -258,11 +297,11 @@
       </div>
     </section>
 
-    <!-- Utility Bar: Excel, CSV RO, Print/PDF, Backup JSON, Import, Reset -->
+    <!-- Utility Bar -->
     <section id="utility-bar" class="bg-zen-card border border-zen-border rounded-2xl p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-xs text-slate-300">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Glisează tabelul stânga ↔ dreapta pe mobil. Modificările se salvează automat.</span>
+        <span>Datele se salvează automat în Supabase și sunt sincronizate pe toate dispozitivele.</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -315,51 +354,35 @@
     <section id="main-table-section" class="bg-zen-card border border-zen-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
       <div class="overflow-x-auto max-h-[72vh] relative">
         <table class="w-full border-collapse text-left min-w-[980px]">
-          <!-- Table Header -->
           <thead class="sticky top-0 z-20 bg-[#161e2e] border-b border-zen-border text-xs uppercase tracking-wider text-slate-300 select-none">
             <tr>
-              <!-- Col 1: Ziua (Sticky Left) -->
               <th class="sticky left-0 z-30 bg-[#161e2e] px-3 py-3.5 font-bold text-white w-28 min-w-[112px] sticky-col-shadow border-r border-zen-border">
                 Ziua
               </th>
-
-              <!-- Col 2: Basic -->
               <th class="px-3 py-3.5 text-center min-w-[138px]">
                 <div class="font-bold text-slate-100">Basic</div>
                 <div class="text-[11px] font-semibold text-amber-400">35 lei</div>
               </th>
-
-              <!-- Col 3: Modern -->
               <th class="px-3 py-3.5 text-center min-w-[138px]">
                 <div class="font-bold text-slate-100">Modern</div>
                 <div class="text-[11px] font-semibold text-amber-400">50 lei</div>
               </th>
-
-              <!-- Col 4: Premium -->
               <th class="px-3 py-3.5 text-center min-w-[138px]">
                 <div class="font-bold text-slate-100">Premium</div>
                 <div class="text-[11px] font-semibold text-amber-400">75 lei</div>
               </th>
-
-              <!-- Col 5: Ultimate -->
               <th class="px-3 py-3.5 text-center min-w-[138px]">
                 <div class="font-bold text-slate-100">Ultimate</div>
                 <div class="text-[11px] font-semibold text-amber-400">100 lei</div>
               </th>
-
-              <!-- Col 6: Total Zi -->
               <th class="px-3 py-3.5 text-right min-w-[130px] bg-amber-500/5 border-l border-zen-border">
                 <div class="font-bold text-amber-300">Total Zi</div>
                 <div class="text-[11px] font-medium text-slate-400">Brut (lei)</div>
               </th>
-
-              <!-- Col 7: Încasat Card -->
               <th class="px-3 py-3.5 text-center min-w-[145px] bg-sky-500/5 border-l border-zen-border">
                 <div class="font-bold text-sky-300">Încasat Card</div>
                 <div class="text-[11px] font-medium text-slate-400">POS (lei)</div>
               </th>
-
-              <!-- Col 8: Rămas Cash -->
               <th class="px-3 py-3.5 text-right min-w-[140px] bg-emerald-500/5 border-l border-zen-border">
                 <div class="font-bold text-emerald-300">Rămas Cash</div>
                 <div class="text-[11px] font-medium text-slate-400">De pus (lei)</div>
@@ -367,56 +390,37 @@
             </tr>
           </thead>
 
-          <!-- Table Body (Days 1..28/29/30/31) -->
-          <tbody id="days-table-body" class="divide-y divide-zen-border/70 text-sm">
-            <!-- Rows generated dynamically via JS -->
-          </tbody>
+          <tbody id="days-table-body" class="divide-y divide-zen-border/70 text-sm"></tbody>
 
-          <!-- Sticky Bottom Footer: TOTAL LUNĂ -->
           <tfoot class="sticky bottom-0 z-20 bg-[#151d2c] border-t-2 border-amber-500/50 sticky-footer-shadow">
             <tr class="font-bold text-sm">
-              <!-- Col 1: Label -->
               <td class="sticky left-0 z-30 bg-[#151d2c] px-3 py-4 text-amber-400 uppercase tracking-wider text-xs font-extrabold sticky-col-shadow border-r border-zen-border">
                 TOTAL LUNĂ
               </td>
-
-              <!-- Col 2: Total Basic -->
               <td class="px-3 py-4 text-center">
                 <div id="foot-basic-count" class="text-white font-extrabold text-base">0</div>
                 <div id="foot-basic-sum" class="text-[11px] text-slate-400 font-medium">0 lei</div>
               </td>
-
-              <!-- Col 3: Total Modern -->
               <td class="px-3 py-4 text-center">
                 <div id="foot-modern-count" class="text-white font-extrabold text-base">0</div>
                 <div id="foot-modern-sum" class="text-[11px] text-slate-400 font-medium">0 lei</div>
               </td>
-
-              <!-- Col 4: Total Premium -->
               <td class="px-3 py-4 text-center">
                 <div id="foot-premium-count" class="text-white font-extrabold text-base">0</div>
                 <div id="foot-premium-sum" class="text-[11px] text-slate-400 font-medium">0 lei</div>
               </td>
-
-              <!-- Col 5: Total Ultimate -->
               <td class="px-3 py-4 text-center">
                 <div id="foot-ultimate-count" class="text-white font-extrabold text-base">0</div>
                 <div id="foot-ultimate-sum" class="text-[11px] text-slate-400 font-medium">0 lei</div>
               </td>
-
-              <!-- Col 6: Total Brut Luna -->
               <td class="px-3 py-4 text-right bg-amber-500/10 border-l border-zen-border">
                 <div class="text-[10px] uppercase tracking-wider text-amber-300/80">Total Servicii</div>
                 <div id="foot-total-brut" class="text-amber-300 font-extrabold text-base">0 lei</div>
               </td>
-
-              <!-- Col 7: Total Card Luna -->
               <td class="px-3 py-4 text-center bg-sky-500/10 border-l border-zen-border">
                 <div class="text-[10px] uppercase tracking-wider text-sky-300/80">Total Card</div>
                 <div id="foot-total-card" class="text-sky-400 font-extrabold text-base">0 lei</div>
               </td>
-
-              <!-- Col 8: Bottom-Right Highlighted Total Cash & Total Luna -->
               <td class="px-3 py-3.5 text-right bg-gradient-to-l from-amber-500/20 to-emerald-500/15 border-l border-amber-500/40">
                 <div class="flex flex-col items-end">
                   <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">
@@ -439,23 +443,21 @@
   <!-- Footer -->
   <footer class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
     <div>BarberZen • Evidență rapidă pentru frizerie & salon</div>
-    <div>Toate datele sunt stocate privat pe dispozitivul tău.</div>
+    <div>Date sincronizate securizat în Supabase Cloud.</div>
   </footer>
 
   <script>
-    /**
-     * BarberZen — Evidență Încasări Zilnice
-     * Architecture:
-     * - Pure client-side state persisted automatically in localStorage under 'barberzen_records_v1'
-     * - Service prices: Basic = 35, Modern = 50, Premium = 75, Ultimate = 100
-     * - Dynamic calendar days per selected month & year (28/29/30/31 days)
-     */
-
     (function () {
       'use strict';
 
-      // Constants & Configuration
-      const STORAGE_KEY = 'barberzen_records_v1';
+      // =========================================================================
+      // COMPLETEAZĂ AICI DATELE DIN SUPABASE (Project Settings -> Data API / Keys)
+      // =========================================================================
+      const SUPABASE_URL = 'PUNE_AICI_PROJECT_URL';
+      const SUPABASE_ANON_KEY = 'PUNE_AICI_ANON_KEY';
+      const TABLE_NAME = 'incasari_zilnice';
+
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       const PRICES = {
         basic: 35,
@@ -472,15 +474,24 @@
 
       const WEEKDAYS_SHORT_RO = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
 
-      // Application State
       const now = new Date();
       let state = {
         selectedYear: now.getFullYear(),
-        selectedMonth: now.getMonth(), // 0 - 11
-        records: loadRecordsFromStorage(), // Format: { "YYYY-MM": { "1": { basic, modern, premium, ultimate, card }, ... } }
+        selectedMonth: now.getMonth(),
+        records: {},
       };
 
+      const saveTimers = {};
+
       // DOM Elements
+      const authScreen = document.getElementById('auth-screen');
+      const loginForm = document.getElementById('login-form');
+      const loginEmail = document.getElementById('login-email');
+      const loginPassword = document.getElementById('login-password');
+      const loginSubmitBtn = document.getElementById('login-submit-btn');
+      const logoutBtn = document.getElementById('logout-btn');
+      const syncBadge = document.getElementById('sync-badge');
+
       const monthSelect = document.getElementById('month-select');
       const yearSelect = document.getElementById('year-select');
       const prevMonthBtn = document.getElementById('prev-month-btn');
@@ -488,7 +499,6 @@
       const currentMonthBtn = document.getElementById('current-month-btn');
       const daysTableBody = document.getElementById('days-table-body');
 
-      // KPI & Footer Elements
       const kpiTotalMonth = document.getElementById('kpi-total-month');
       const kpiTotalServices = document.getElementById('kpi-total-services');
       const kpiTotalCard = document.getElementById('kpi-total-card');
@@ -511,7 +521,6 @@
       const footTotalCash = document.getElementById('foot-total-cash');
       const footGrandTotal = document.getElementById('foot-grand-total');
 
-      // Action Buttons
       const exportExcelBtn = document.getElementById('export-excel-btn');
       const exportCsvBtn = document.getElementById('export-csv-btn');
       const printReportBtn = document.getElementById('print-report-btn');
@@ -519,13 +528,11 @@
       const importJsonInput = document.getElementById('import-json-input');
       const resetMonthBtn = document.getElementById('reset-month-btn');
 
-      // Print Report Modal Elements
       const printReportModal = document.getElementById('print-report-modal');
       const printReportBody = document.getElementById('print-report-body');
       const triggerPrintBtn = document.getElementById('trigger-print-btn');
       const closePrintModalBtn = document.getElementById('close-print-modal-btn');
 
-      // Modal Elements
       const confirmModal = document.getElementById('confirm-modal');
       const modalTitle = document.getElementById('modal-title');
       const modalMessage = document.getElementById('modal-message');
@@ -533,59 +540,70 @@
       const modalConfirmBtn = document.getElementById('modal-confirm-btn');
       let pendingConfirmCallback = null;
 
-      /**
-       * Load data safely from localStorage
-       */
-      function loadRecordsFromStorage() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return {};
-          const parsed = JSON.parse(raw);
-          return typeof parsed === 'object' && parsed !== null ? parsed : {};
-        } catch (err) {
-          console.error('Eroare la citirea datelor din localStorage:', err);
-          return {};
+      function setSyncStatus(status) {
+        if (status === 'saving') {
+          syncBadge.textContent = 'Se salvează...';
+          syncBadge.className = 'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25';
+        } else if (status === 'error') {
+          syncBadge.textContent = 'Eroare sincronizare';
+          syncBadge.className = 'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/25';
+        } else {
+          syncBadge.textContent = 'Sincronizat Cloud';
+          syncBadge.className = 'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25';
         }
       }
 
-      /**
-       * Save data safely to localStorage
-       */
-      function saveRecordsToStorage() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
-        } catch (err) {
-          console.error('Eroare la salvarea în localStorage:', err);
-          showToast('Nu s-a putut salva local. Verifică spațiul browserului.', 'error');
+      async function loadMonthFromSupabase(year = state.selectedYear, month = state.selectedMonth) {
+        setSyncStatus('saving');
+        const mm = String(month + 1).padStart(2, '0');
+        const totalDays = getDaysInMonth(year, month);
+        const startDate = `${year}-${mm}-01`; const endDate = `${year}-${mm}-${String(totalDays).padStart(2, '0')}`;
+        const monthKey = getMonthKey(year, month);
+
+        const { data, error } = await sb
+          .from(TABLE_NAME)
+          .select('*')
+          .gte('data_zi', startDate)
+          .lte('data_zi', endDate);
+
+        if (error) {
+          console.error('Eroare citire Supabase:', error);
+          setSyncStatus('error');
+          showToast('Nu s-au putut încărca datele din Supabase: ' + error.message, 'error');
+          return;
         }
+
+        state.records[monthKey] = {};
+        (data || []).forEach((row) => {
+          const dayNum = parseInt(row.data_zi.split('-')[2], 10);
+          state.records[monthKey][String(dayNum)] = {
+            basic: Number(row.basic) || 0,
+            modern: Number(row.modern) || 0,
+            premium: Number(row.premium) || 0,
+            ultimate: Number(row.ultimate) || 0,
+            card: Number(row.card) || 0,
+          };
+        });
+
+        setSyncStatus('synced');
+        renderTable();
       }
 
-      /**
-       * Helper: Format currency in Romanian Lei
-       */
-      function formatLei(amount) {
-        const rounded = Math.round((Number(amount) || 0) * 100) / 100;
-        return `${rounded.toLocaleString('ro-RO')} lei`;
+      function scheduleDaySync(year, month, day, dayData) {
+        const mm = String(month + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const isoDate = `${year}-${mm}-${dd}`;  setSyncStatus('saving'); clearTimeout(saveTimers[isoDate]);  saveTimers[isoDate] = setTimeout(async () => { const isEmpty = dayData.basic === 0 && dayData.modern === 0 && dayData.premium === 0 && dayData.ultimate === 0 && dayData.card === 0;  let error = null; if (isEmpty) { const res = await sb.from(TABLE_NAME).delete().eq('data_zi', isoDate); error = res.error; } else { const res = await sb.from(TABLE_NAME).upsert( { data_zi: isoDate, basic: dayData.basic, modern: dayData.modern, premium: dayData.premium, ultimate: dayData.ultimate, card: dayData.card, updated_at: new Date().toISOString(), }, { onConflict: 'data_zi' } ); error = res.error; }  if (error) { console.error('Eroare salvare Supabase:', error); setSyncStatus('error'); showToast('Eroare la salvare în cloud: ' + error.message, 'error'); } else { setSyncStatus('synced'); } }, 350); }  function formatLei(amount) { const rounded = Math.round((Number(amount) \vert{}\vert{} 0) * 100) / 100; return `${rounded.toLocaleString('ro-RO')} lei`;
       }
 
-      /**
-       * Helper: Get storage key for current selected month (e.g., "2026-12")
-       */
       function getMonthKey(year = state.selectedYear, month = state.selectedMonth) {
         const mm = String(month + 1).padStart(2, '0');
         return `${year}-${mm}`;
       }
 
-      /**
-       * Helper: Get number of days in a specific month (1-based month index for Date trick)
-       */
       function getDaysInMonth(year, month) {
         return new Date(year, month + 1, 0).getDate();
       }
 
-      /**
-       * Helper: Retrieve or initialize a day's record
-       */
       function getDayData(monthKey, day) {
         const monthObj = state.records[monthKey] || {};
         const d = monthObj[String(day)] || {};
@@ -598,11 +616,10 @@
         };
       }
 
-      /**
-       * Helper: Update a specific field for a day and persist immediately
-       */
       function updateDayField(day, field, value) {
-        const monthKey = getMonthKey();
+        const year = state.selectedYear;
+        const month = state.selectedMonth;
+        const monthKey = getMonthKey(year, month);
         if (!state.records[monthKey]) {
           state.records[monthKey] = {};
         }
@@ -616,7 +633,6 @@
           current[field] = isNaN(parsedCount) || parsedCount < 0 ? 0 : parsedCount;
         }
 
-        // Clean up empty records to keep localStorage neat
         const isEmpty =
           current.basic === 0 &&
           current.modern === 0 &&
@@ -626,21 +642,15 @@
 
         if (isEmpty) {
           delete state.records[monthKey][String(day)];
-          if (Object.keys(state.records[monthKey]).length === 0) {
-            delete state.records[monthKey];
-          }
         } else {
           state.records[monthKey][String(day)] = current;
         }
 
-        saveRecordsToStorage();
+        scheduleDaySync(year, month, day, current);
         updateRowCalculations(day, current);
         recalculateTotals();
       }
 
-      /**
-       * Calculate daily totals for a given day record
-       */
       function computeDayMetrics(dayData) {
         const totalDay =
           dayData.basic * PRICES.basic +
@@ -654,16 +664,11 @@
         return { totalDay, cashDay, serviceCount };
       }
 
-      /**
-       * Initialize Month & Year dropdowns
-       */
       function initSelectors() {
-        // Months
         monthSelect.innerHTML = MONTHS_RO.map(
           (name, idx) => `<option value="${idx}" class="bg-zen-card text-white">${name}</option>`
         ).join('');
 
-        // Years (from currentYear - 2 to currentYear + 5)
         const baseYear = new Date().getFullYear();
         let yearOptions = '';
         for (let y = baseYear - 2; y <= baseYear + 5; y++) {
@@ -676,7 +681,6 @@
 
       function syncSelectorsWithState() {
         monthSelect.value = String(state.selectedMonth);
-        // Ensure selected year exists in dropdown
         if (![...yearSelect.options].some((opt) => Number(opt.value) === state.selectedYear)) {
           const opt = document.createElement('option');
           opt.value = String(state.selectedYear);
@@ -687,9 +691,6 @@
         yearSelect.value = String(state.selectedYear);
       }
 
-      /**
-       * Render all days for the active month & year
-       */
       function renderTable() {
         const year = state.selectedYear;
         const month = state.selectedMonth;
@@ -733,7 +734,6 @@
 
           rowsHtml.push(`
             <tr data-day="${day}" class="${rowBgClass} transition-colors group">
-              <!-- Col 1: Ziua (Sticky Left) -->
               <td class="sticky left-0 z-10 ${stickyCellBg} group-hover:bg-zen-elevated px-3 py-2.5 sticky-col-shadow border-r border-zen-border transition-colors">
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-2">
@@ -762,19 +762,9 @@
                 </div>
               </td>
 
-              <!-- Col 2: Basic (35 lei) -->
-              ${renderStepperCell(day, 'basic', data.basic)}
+              ${renderStepperCell(day, 'basic', data.basic)}${renderStepperCell(day, 'modern', data.modern)}
+              ${renderStepperCell(day, 'premium', data.premium)}${renderStepperCell(day, 'ultimate', data.ultimate)}
 
-              <!-- Col 3: Modern (50 lei) -->
-              ${renderStepperCell(day, 'modern', data.modern)}
-
-              <!-- Col 4: Premium (75 lei) -->
-              ${renderStepperCell(day, 'premium', data.premium)}
-
-              <!-- Col 5: Ultimate (100 lei) -->
-              ${renderStepperCell(day, 'ultimate', data.ultimate)}
-
-              <!-- Col 6: Total Zi (lei) -->
               <td class="px-3 py-2.5 text-right bg-amber-500/[0.03] border-l border-zen-border">
                 <span id="row-total-${day}" class="font-extrabold text-sm sm:text-base ${
                   totalDay > 0 ? 'text-amber-300' : 'text-slate-500'
@@ -783,7 +773,6 @@
                 </span>
               </td>
 
-              <!-- Col 7: Încasat Card (lei) -->
               <td class="px-3 py-2.5 text-center bg-sky-500/[0.03] border-l border-zen-border">
                 <div class="relative inline-flex items-center w-28">
                   <input
@@ -802,7 +791,6 @@
                 </div>
               </td>
 
-              <!-- Col 8: Rămas Cash (lei) -->
               <td class="px-3 py-2.5 text-right bg-emerald-500/[0.03] border-l border-zen-border">
                 <div class="flex flex-col items-end">
                   <span id="row-cash-${day}" class="font-extrabold text-sm sm:text-base ${cashColorClass}">
@@ -823,9 +811,6 @@
         recalculateTotals();
       }
 
-      /**
-       * Render a touch-friendly [- | input | +] stepper cell for a service
-       */
       function renderStepperCell(day, field, value) {
         const activeHighlight = value > 0 ? 'border-amber-500/40 text-white bg-zen-elevated' : 'border-zen-border text-slate-400 bg-zen-bg/80';
         return `
@@ -836,7 +821,7 @@
                 data-action="dec"
                 data-day="${day}"
                 data-field="${field}"
-                aria-label="Scade ${field} ziua ${day}"
+                aria-label="Scade ${field} ziua${day}"
                 class="stepper-btn w-8 h-9 rounded-xl bg-zen-elevated hover:bg-slate-700 active:scale-95 border border-zen-border text-slate-300 hover:text-white font-bold text-base flex items-center justify-center transition select-none"
               >
                 −
@@ -850,7 +835,7 @@
                 data-field="${field}"
                 value="${value > 0 ? value : ''}"
                 placeholder="0"
-                aria-label="Număr ${field} ziua ${day}"
+                aria-label="Număr ${field} ziua${day}"
                 class="service-input w-12 h-9 rounded-xl border ${activeHighlight} focus:border-amber-400 focus:ring-2 focus:ring-amber-500/25 text-center font-bold text-sm placeholder-slate-600 transition outline-none"
               />
               <button
@@ -858,7 +843,7 @@
                 data-action="inc"
                 data-day="${day}"
                 data-field="${field}"
-                aria-label="Adaugă ${field} ziua ${day}"
+                aria-label="Adaugă ${field} ziua${day}"
                 class="stepper-btn w-8 h-9 rounded-xl bg-zen-elevated hover:bg-amber-500/20 active:scale-95 border border-zen-border hover:border-amber-500/40 text-amber-400 font-bold text-base flex items-center justify-center transition select-none"
               >
                 +
@@ -868,32 +853,11 @@
         `;
       }
 
-      /**
-       * Update a single row's computed values & styling without full table re-render
-       */
       function updateRowCalculations(day, dayData) {
         const { totalDay, cashDay } = computeDayMetrics(dayData);
 
-        // Update input values & styling for services
         ['basic', 'modern', 'premium', 'ultimate'].forEach((field) => {
-          const input = daysTableBody.querySelector(`input[data-day="${day}"][data-field="${field}"]`);
-          if (input) {
-            const val = dayData[field];
-            if (document.activeElement !== input) {
-              input.value = val > 0 ? val : '';
-            }
-            if (val > 0) {
-              input.classList.remove('border-zen-border', 'text-slate-400', 'bg-zen-bg/80');
-              input.classList.add('border-amber-500/40', 'text-white', 'bg-zen-elevated');
-            } else {
-              input.classList.remove('border-amber-500/40', 'text-white', 'bg-zen-elevated');
-              input.classList.add('border-zen-border', 'text-slate-400', 'bg-zen-bg/80');
-            }
-          }
-        });
-
-        // Update Total Zi cell
-        const totalEl = document.getElementById(`row-total-${day}`);
+          const input = daysTableBody.querySelector(`input[data-day="${day}"][data-field="${field}"]`); if (input) { const val = dayData[field]; if (document.activeElement !== input) { input.value = val > 0 ? val : ''; } if (val > 0) { input.classList.remove('border-zen-border', 'text-slate-400', 'bg-zen-bg/80'); input.classList.add('border-amber-500/40', 'text-white', 'bg-zen-elevated'); } else { input.classList.remove('border-amber-500/40', 'text-white', 'bg-zen-elevated'); input.classList.add('border-zen-border', 'text-slate-400', 'bg-zen-bg/80'); } } });  const totalEl = document.getElementById(`row-total-${day}`);
         if (totalEl) {
           totalEl.textContent = formatLei(totalDay);
           totalEl.className = `font-extrabold text-sm sm:text-base ${
@@ -901,111 +865,25 @@
           }`;
         }
 
-        // Update Rămas Cash cell
-        const cashEl = document.getElementById(`row-cash-${day}`);
-        const warnEl = document.getElementById(`row-cash-warn-${day}`);
+        const cashEl = document.getElementById(`row-cash-${day}`); const warnEl = document.getElementById(`row-cash-warn-${day}`);
         if (cashEl) {
           cashEl.textContent = formatLei(cashDay);
-          cashEl.className = `font-extrabold text-sm sm:text-base ${
-            cashDay < 0 ? 'text-rose-400' : cashDay > 0 ? 'text-emerald-400' : 'text-slate-500'
-          }`;
-        }
-        if (warnEl) {
-          if (cashDay < 0) {
-            warnEl.classList.remove('hidden');
-          } else {
-            warnEl.classList.add('hidden');
-          }
-        }
-      }
-
-      /**
-       * Recalculate monthly sums for both the sticky footer and top KPI cards
-       */
-      function recalculateTotals() {
-        const year = state.selectedYear;
-        const month = state.selectedMonth;
-        const monthKey = getMonthKey(year, month);
-        const totalDays = getDaysInMonth(year, month);
-
-        let sumBasic = 0;
-        let sumModern = 0;
-        let sumPremium = 0;
-        let sumUltimate = 0;
-        let sumCard = 0;
-        let activeDays = 0;
-
-        for (let day = 1; day <= totalDays; day++) {
-          const d = getDayData(monthKey, day);
-          sumBasic += d.basic;
-          sumModern += d.modern;
-          sumPremium += d.premium;
-          sumUltimate += d.ultimate;
-          sumCard += d.card;
-
-          if (d.basic > 0 || d.modern > 0 || d.premium > 0 || d.ultimate > 0 || d.card > 0) {
-            activeDays++;
-          }
-        }
-
-        const totalBasicLei = sumBasic * PRICES.basic;
-        const totalModernLei = sumModern * PRICES.modern;
-        const totalPremiumLei = sumPremium * PRICES.premium;
-        const totalUltimateLei = sumUltimate * PRICES.ultimate;
-
-        const grandTotalBrut = totalBasicLei + totalModernLei + totalPremiumLei + totalUltimateLei;
-        const grandTotalCash = grandTotalBrut - sumCard;
-        const totalServiceCount = sumBasic + sumModern + sumPremium + sumUltimate;
-
-        // Update Sticky Footer
-        footBasicCount.textContent = sumBasic;
-        footBasicSum.textContent = formatLei(totalBasicLei);
-
-        footModernCount.textContent = sumModern;
-        footModernSum.textContent = formatLei(totalModernLei);
-
-        footPremiumCount.textContent = sumPremium;
-        footPremiumSum.textContent = formatLei(totalPremiumLei);
-
-        footUltimateCount.textContent = sumUltimate;
-        footUltimateSum.textContent = formatLei(totalUltimateLei);
-
-        footTotalBrut.textContent = formatLei(grandTotalBrut);
-        footTotalCard.textContent = formatLei(sumCard);
-        footTotalCash.textContent = formatLei(grandTotalCash);
-        footGrandTotal.textContent = formatLei(grandTotalBrut);
-
-        // Update KPI Cards
-        kpiTotalMonth.textContent = formatLei(grandTotalBrut);
-        kpiTotalServices.textContent = `${totalServiceCount} ${totalServiceCount === 1 ? 'serviciu efectuat' : 'servicii efectuate'}`;
-
-        kpiTotalCard.textContent = formatLei(sumCard);
-        const cardPct = grandTotalBrut > 0 ? Math.round((sumCard / grandTotalBrut) * 100) : 0;
-        kpiCardPercent.textContent = `${cardPct}% din totalul lunii`;
+          cashEl.className = `font-extrabold text-sm sm:text-base ${ cashDay < 0 ? 'text-rose-400' : cashDay > 0 ? 'text-emerald-400' : 'text-slate-500' }`; } if (warnEl) { if (cashDay < 0) warnEl.classList.remove('hidden'); else warnEl.classList.add('hidden'); } }  function recalculateTotals() { const year = state.selectedYear; const month = state.selectedMonth; const monthKey = getMonthKey(year, month); const totalDays = getDaysInMonth(year, month);  let sumBasic = 0, sumModern = 0, sumPremium = 0, sumUltimate = 0, sumCard = 0, activeDays = 0;  for (let day = 1; day <= totalDays; day++) { const d = getDayData(monthKey, day); sumBasic += d.basic; sumModern += d.modern; sumPremium += d.premium; sumUltimate += d.ultimate; sumCard += d.card;  if (d.basic > 0 \vert{}\vert{} d.modern > 0 \vert{}\vert{} d.premium > 0 \vert{}\vert{} d.ultimate > 0 \vert{}\vert{} d.card > 0) { activeDays++; } }  const totalBasicLei = sumBasic * PRICES.basic; const totalModernLei = sumModern * PRICES.modern; const totalPremiumLei = sumPremium * PRICES.premium; const totalUltimateLei = sumUltimate * PRICES.ultimate;  const grandTotalBrut = totalBasicLei + totalModernLei + totalPremiumLei + totalUltimateLei; const grandTotalCash = grandTotalBrut - sumCard; const totalServiceCount = sumBasic + sumModern + sumPremium + sumUltimate;  footBasicCount.textContent = sumBasic; footBasicSum.textContent = formatLei(totalBasicLei); footModernCount.textContent = sumModern; footModernSum.textContent = formatLei(totalModernLei); footPremiumCount.textContent = sumPremium; footPremiumSum.textContent = formatLei(totalPremiumLei); footUltimateCount.textContent = sumUltimate; footUltimateSum.textContent = formatLei(totalUltimateLei);  footTotalBrut.textContent = formatLei(grandTotalBrut); footTotalCard.textContent = formatLei(sumCard); footTotalCash.textContent = formatLei(grandTotalCash); footGrandTotal.textContent = formatLei(grandTotalBrut);  kpiTotalMonth.textContent = formatLei(grandTotalBrut); kpiTotalServices.textContent = `${totalServiceCount} ${totalServiceCount === 1 ? 'serviciu efectuat' : 'servicii efectuate'}`;  kpiTotalCard.textContent = formatLei(sumCard); const cardPct = grandTotalBrut > 0 ? Math.round((sumCard / grandTotalBrut) * 100) : 0; kpiCardPercent.textContent = `${cardPct}% din totalul lunii`;
 
         kpiTotalCash.textContent = formatLei(grandTotalCash);
-        kpiTotalCash.className = `text-2xl sm:text-3xl font-extrabold tracking-tight ${
-          grandTotalCash < 0 ? 'text-rose-400' : 'text-emerald-400'
-        }`;
-        const cashPct = grandTotalBrut > 0 ? Math.max(0, Math.round((grandTotalCash / grandTotalBrut) * 100)) : 0;
-        kpiCashPercent.textContent = `${cashPct}% numerar net`;
+        kpiTotalCash.className = `text-2xl sm:text-3xl font-extrabold tracking-tight ${ grandTotalCash < 0 ? 'text-rose-400' : 'text-emerald-400' }`; const cashPct = grandTotalBrut > 0 ? Math.max(0, Math.round((grandTotalCash / grandTotalBrut) * 100)) : 0; kpiCashPercent.textContent = `${cashPct}% numerar net`;
 
-        kpiDaysBadge.textContent = `${activeDays} / ${totalDays} zile`;
+        kpiDaysBadge.textContent = `${activeDays} /${totalDays} zile`;
         const avgPerDay = activeDays > 0 ? Math.round(grandTotalBrut / activeDays) : 0;
         kpiDailyAvg.textContent = formatLei(avgPerDay);
       }
 
-      /**
-       * Event Delegation on Table Body for Stepper Buttons & Inputs
-       */
       daysTableBody.addEventListener('click', (e) => {
         const btn = e.target.closest('.stepper-btn');
         if (!btn) return;
-
         const day = Number(btn.dataset.day);
         const field = btn.dataset.field;
         const action = btn.dataset.action;
-
         const current = getDayData(getMonthKey(), day);
         const nextVal = action === 'inc' ? current[field] + 1 : Math.max(0, current[field] - 1);
         updateDayField(day, field, nextVal);
@@ -1014,37 +892,28 @@
       daysTableBody.addEventListener('input', (e) => {
         const target = e.target;
         if (!target.matches('.service-input, .card-input')) return;
-
-        const day = Number(target.dataset.day);
-        const field = target.dataset.field;
-        updateDayField(day, field, target.value);
+        updateDayField(Number(target.dataset.day), target.dataset.field, target.value);
       });
 
-      // Clean formatting on blur for inputs
       daysTableBody.addEventListener(
         'blur',
         (e) => {
           const target = e.target;
           if (!target.matches('.service-input, .card-input')) return;
           const val = parseFloat(target.value);
-          if (isNaN(val) || val <= 0) {
-            target.value = '';
-          }
+          if (isNaN(val) || val <= 0) target.value = '';
         },
         true
       );
 
-      /**
-       * Navigation Controls
-       */
       monthSelect.addEventListener('change', () => {
         state.selectedMonth = Number(monthSelect.value);
-        renderTable();
+        loadMonthFromSupabase();
       });
 
       yearSelect.addEventListener('change', () => {
         state.selectedYear = Number(yearSelect.value);
-        renderTable();
+        loadMonthFromSupabase();
       });
 
       prevMonthBtn.addEventListener('click', () => {
@@ -1055,7 +924,7 @@
           state.selectedMonth -= 1;
         }
         syncSelectorsWithState();
-        renderTable();
+        loadMonthFromSupabase();
       });
 
       nextMonthBtn.addEventListener('click', () => {
@@ -1066,7 +935,7 @@
           state.selectedMonth += 1;
         }
         syncSelectorsWithState();
-        renderTable();
+        loadMonthFromSupabase();
       });
 
       currentMonthBtn.addEventListener('click', () => {
@@ -1074,41 +943,8 @@
         state.selectedYear = today.getFullYear();
         state.selectedMonth = today.getMonth();
         syncSelectorsWithState();
-        renderTable();
-        showToast(`Ai revenit la ${MONTHS_RO[state.selectedMonth]} ${state.selectedYear}.`, 'info');
-      });
-
-      /**
-       * Helper: Build Structured Monthly Report Dataset for Excel, CSV RO & Print/PDF
-       */
-      function buildMonthlyReportData() {
-        const year = state.selectedYear;
-        const month = state.selectedMonth;
-        const monthName = MONTHS_RO[month];
-        const monthKey = getMonthKey(year, month);
-        const totalDays = getDaysInMonth(year, month);
-        const mm = String(month + 1).padStart(2, '0');
-
-        const rows = [];
-        const totals = {
-          basicCount: 0,
-          basicLei: 0,
-          modernCount: 0,
-          modernLei: 0,
-          premiumCount: 0,
-          premiumLei: 0,
-          ultimateCount: 0,
-          ultimateLei: 0,
-          totalServices: 0,
-          totalBrut: 0,
-          totalCard: 0,
-          totalCash: 0,
-          activeDays: 0,
-        };
-
-        for (let day = 1; day <= totalDays; day++) {
-          const dd = String(day).padStart(2, '0');
-          const dateStr = `${dd}.${mm}.${year}`;
+        loadMonthFromSupabase();
+        showToast(`Ai revenit la ${MONTHS_RO[state.selectedMonth]} ${state.selectedYear}.`, 'info'); });  function buildMonthlyReportData() { const year = state.selectedYear; const month = state.selectedMonth; const monthName = MONTHS_RO[month]; const monthKey = getMonthKey(year, month); const totalDays = getDaysInMonth(year, month); const mm = String(month + 1).padStart(2, '0');  const rows = []; const totals = { basicCount: 0, basicLei: 0, modernCount: 0, modernLei: 0, premiumCount: 0, premiumLei: 0, ultimateCount: 0, ultimateLei: 0, totalServices: 0, totalBrut: 0, totalCard: 0, totalCash: 0, activeDays: 0, };  for (let day = 1; day <= totalDays; day++) { const dd = String(day).padStart(2, '0'); const dateStr = `${dd}.${mm}.${year}`;
           const weekdayIdx = new Date(year, month, day).getDay();
           const weekday = WEEKDAYS_SHORT_RO[weekdayIdx];
           const isWeekend = weekdayIdx === 0 || weekdayIdx === 6;
@@ -1120,9 +956,7 @@
           const ultimateLei = d.ultimate * PRICES.ultimate;
           const { totalDay, cashDay, serviceCount } = computeDayMetrics(d);
 
-          if (serviceCount > 0 || d.card > 0) {
-            totals.activeDays++;
-          }
+          if (serviceCount > 0 || d.card > 0) totals.activeDays++;
 
           totals.basicCount += d.basic;
           totals.basicLei += basicLei;
@@ -1138,33 +972,21 @@
           totals.totalCash += cashDay;
 
           rows.push({
-            day,
-            dateStr,
-            weekday,
-            isWeekend,
-            basicCount: d.basic,
-            basicLei,
-            modernCount: d.modern,
-            modernLei,
-            premiumCount: d.premium,
-            premiumLei,
-            ultimateCount: d.ultimate,
-            ultimateLei,
-            totalDay,
-            card: d.card,
-            cashDay,
+            day, dateStr, weekday, isWeekend,
+            basicCount: d.basic, basicLei,
+            modernCount: d.modern, modernLei,
+            premiumCount: d.premium, premiumLei,
+            ultimateCount: d.ultimate, ultimateLei,
+            totalDay, card: d.card, cashDay,
           });
         }
 
         return { year, month, monthName, totalDays, rows, totals };
       }
 
-      /**
-       * 1. Export Formatted Excel (.xls) — Opens directly in Excel, Google Sheets & Mobile as a styled table
-       */
       exportExcelBtn.addEventListener('click', () => {
         try {
-          const { year, monthName, totalDays, rows, totals } = buildMonthlyReportData();
+          const { year, monthName, rows, totals } = buildMonthlyReportData();
           const generatedAt = new Date().toLocaleString('ro-RO');
 
           const tableRowsHtml = rows
@@ -1198,29 +1020,13 @@
                   xmlns="http://www.w3.org/TR/REC-html40">
             <head>
               <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-              <!--[if gte mso 9]>
-              <xml>
-                <x:ExcelWorkbook>
-                  <x:ExcelWorksheets>
-                    <x:ExcelWorksheet>
-                      <x:Name>${monthName} ${year}</x:Name>
-                      <x:WorksheetOptions>
-                        <x:DisplayGridlines/>
-                      </x:WorksheetOptions>
-                    </x:ExcelWorksheet>
-                  </x:ExcelWorksheets>
-                </x:ExcelWorkbook>
-              </xml>
-              <![endif]-->
-              <style>
-                body, table, td, th { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
-              </style>
+              <style>body, table, td, th { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }</style>
             </head>
             <body>
               <table>
                 <tr>
                   <td colspan="14" style="font-size:16pt; font-weight:bold; background-color:#0f172a; color:#fbbf24; padding:12px 10px; border:1px solid #0f172a;">
-                    RAPORT ÎNCASĂRI ZILNICE - ${monthName.toUpperCase()} ${year} (BarberZen)
+                    RAPORT ÎNCASĂRI ZILNICE - ${monthName.toUpperCase()}${year} (BarberZen)
                   </td>
                 </tr>
                 <tr>
@@ -1228,7 +1034,6 @@
                     Tarife: Basic = 35 lei | Modern = 50 lei | Premium = 75 lei | Ultimate = 100 lei • Generat la: ${generatedAt}
                   </td>
                 </tr>
-                <tr><td colspan="14" style="height:8px;"></td></tr>
                 <thead>
                   <tr style="background-color:#1e293b; color:#ffffff; font-weight:bold; text-align:center;">
                     <th style="border:1px solid #0f172a; padding:8px;">Ziua</th>
@@ -1247,14 +1052,10 @@
                     <th style="border:1px solid #0f172a; padding:8px; background-color:#047857;">De Pus Cash (lei)</th>
                   </tr>
                 </thead>
-                <tbody>
-                  ${tableRowsHtml}
-                </tbody>
+                <tbody>${tableRowsHtml}</tbody>
                 <tfoot>
-                  <tr style="background-color:#fef3c7; font-weight:bold; font-size:11.5pt;">
-                    <td colspan="3" style="border:2px solid #0f172a; padding:9px 8px; text-align:left; color:#0f172a;">
-                      TOTAL LUNĂ (${monthName.toUpperCase()} ${year})
-                    </td>
+                  <tr style="background-color:#fef3c7; font-weight:bold;">
+                    <td colspan="3" style="border:2px solid #0f172a; padding:9px 8px;">TOTAL LUNĂ (${monthName.toUpperCase()}${year})</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.basicCount}</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.basicLei}</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.modernCount}</td>
@@ -1263,135 +1064,58 @@
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.premiumLei}</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.ultimateCount}</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.ultimateLei}</td>
-                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#fde68a; color:#78350f;">${totals.totalBrut} lei</td>
-                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#bae6fd; color:#0c4a6e;">${totals.totalCard} lei</td>
-                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#a7f3d0; color:#064e3b;">${totals.totalCash} lei</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#fde68a;">${totals.totalBrut} lei</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#bae6fd;">${totals.totalCard} lei</td>
+                    <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right; background-color:#a7f3d0;">${totals.totalCash} lei</td>
                   </tr>
                 </tfoot>
-              </table>
-
-              <br/>
-
-              <table>
-                <tr>
-                  <td colspan="2" style="font-weight:bold; background-color:#1e293b; color:#ffffff; padding:7px 10px; border:1px solid #0f172a;">
-                    SUMAR LUNAR — ${monthName.toUpperCase()} ${year}
-                  </td>
-                </tr>
-                <tr>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#f8fafc;">Zile lucrate</td>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right;">${totals.activeDays} din ${totalDays} zile</td>
-                </tr>
-                <tr>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#f8fafc;">Total Servicii efectuate</td>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold;">${totals.totalServices} servicii</td>
-                </tr>
-                <tr>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#fffbeb; color:#92400e;">Total Încasat Brut</td>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold; background-color:#fffbeb; color:#92400e;">${totals.totalBrut} lei</td>
-                </tr>
-                <tr>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#f0f9ff; color:#0369a1;">Total Card POS</td>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold; background-color:#f0f9ff; color:#0369a1;">${totals.totalCard} lei</td>
-                </tr>
-                <tr>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:bold; background-color:#ecfdf5; color:#047857;">Total Cash (Numerar net)</td>
-                  <td style="border:1px solid #cbd5e1; padding:6px 10px; text-align:right; font-weight:bold; background-color:#ecfdf5; color:#047857;">${totals.totalCash} lei</td>
-                </tr>
               </table>
             </body>
             </html>
           `;
 
-          const blob = new Blob(['\uFEFF' + excelHtml], {
-            type: 'application/vnd.ms-excel;charset=utf-8;',
-          });
+          const blob = new Blob(['\uFEFF' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
           triggerDownload(blob, `Raport_Incasari_${monthName}_${year}.xls`);
-          showToast(`Raportul Excel (.xls) pentru ${monthName} ${year} a fost descărcat!`, 'success');
+          showToast(`Raportul Excel (.xls) pentru ${monthName}${year} a fost descărcat!`, 'success');
         } catch (err) {
           console.error(err);
           showToast('Eroare la generarea fișierului Excel.', 'error');
         }
       });
 
-      /**
-       * 2. Export CSV Compatible with Excel Romania (Semicolon ';' separator + UTF-8 BOM)
-       */
       exportCsvBtn.addEventListener('click', () => {
         try {
           const { year, monthName, rows, totals } = buildMonthlyReportData();
           const SEP = ';';
-
           const headers = [
-            'Data',
-            'Zi Saptamana',
-            'Nr. Basic',
-            'Lei Basic',
-            'Nr. Modern',
-            'Lei Modern',
-            'Nr. Premium',
-            'Lei Premium',
-            'Nr. Ultimate',
-            'Lei Ultimate',
-            'Total Zi (Lei)',
-            'Incasat Card (Lei)',
-            'Ramas Cash (Lei)'
+            'Data', 'Zi Saptamana', 'Nr. Basic', 'Lei Basic', 'Nr. Modern', 'Lei Modern',
+            'Nr. Premium', 'Lei Premium', 'Nr. Ultimate', 'Lei Ultimate',
+            'Total Zi (Lei)', 'Incasat Card (Lei)', 'Ramas Cash (Lei)'
           ];
-
           const lines = [headers.join(SEP)];
-
           rows.forEach((r) => {
-            lines.push(
-              [
-                r.dateStr,
-                r.weekday,
-                r.basicCount,
-                r.basicLei,
-                r.modernCount,
-                r.modernLei,
-                r.premiumCount,
-                r.premiumLei,
-                r.ultimateCount,
-                r.ultimateLei,
-                r.totalDay,
-                r.card,
-                r.cashDay
-              ].join(SEP)
-            );
+            lines.push([
+              r.dateStr, r.weekday, r.basicCount, r.basicLei, r.modernCount, r.modernLei,
+              r.premiumCount, r.premiumLei, r.ultimateCount, r.ultimateLei,
+              r.totalDay, r.card, r.cashDay
+            ].join(SEP));
           });
+          lines.push([
+            `TOTAL LUNA (${monthName} ${year})`, `${totals.totalServices} servicii`,
+            totals.basicCount, totals.basicLei, totals.modernCount, totals.modernLei,
+            totals.premiumCount, totals.premiumLei, totals.ultimateCount, totals.ultimateLei,
+            totals.totalBrut, totals.totalCard, totals.totalCash
+          ].join(SEP));
 
-          // Explicit Total Row
-          lines.push(
-            [
-              `TOTAL LUNA (${monthName} ${year})`,
-              `${totals.totalServices} servicii`,
-              totals.basicCount,
-              totals.basicLei,
-              totals.modernCount,
-              totals.modernLei,
-              totals.premiumCount,
-              totals.premiumLei,
-              totals.ultimateCount,
-              totals.ultimateLei,
-              totals.totalBrut,
-              totals.totalCard,
-              totals.totalCash
-            ].join(SEP)
-          );
-
-          const csvContent = '\uFEFF' + lines.join('\r\n');
-          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
           triggerDownload(blob, `BarberZen_${monthName}_${year}_RO.csv`);
-          showToast(`Fișierul CSV (Excel RO cu separator ;) pentru ${monthName} ${year} a fost descărcat.`, 'success');
+          showToast(`Fișierul CSV pentru ${monthName}${year} a fost descărcat.`, 'success');
         } catch (err) {
           console.error(err);
           showToast('Eroare la generarea fișierului CSV.', 'error');
         }
       });
 
-      /**
-       * 3. Printable / PDF Report Modal Preview
-       */
       printReportBtn.addEventListener('click', () => {
         const { year, monthName, totalDays, rows, totals } = buildMonthlyReportData();
         const generatedAt = new Date().toLocaleString('ro-RO');
@@ -1399,271 +1123,4 @@
         const rowsHtml = rows
           .map(
             (r) => `
-            <tr class="${r.isWeekend ? 'bg-slate-50' : 'bg-white'} border-b border-slate-300 text-xs">
-              <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${r.day}</td>
-              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.dateStr}</td>
-              <td class="border border-slate-300 px-2 py-1.5 text-center ${r.isWeekend ? 'text-amber-700 font-semibold' : 'text-slate-600'}">${r.weekday}</td>
-              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.basicCount} <span class="text-slate-400">(${r.basicLei})</span></td>
-              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.modernCount} <span class="text-slate-400">(${r.modernLei})</span></td>
-              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.premiumCount} <span class="text-slate-400">(${r.premiumLei})</span></td>
-              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.ultimateCount} <span class="text-slate-400">(${r.ultimateLei})</span></td>
-              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold bg-amber-50 text-amber-900">${r.totalDay} lei</td>
-              <td class="border border-slate-300 px-2 py-1.5 text-right font-semibold bg-sky-50 text-sky-900">${r.card} lei</td>
-              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold bg-emerald-50 ${r.cashDay < 0 ? 'text-rose-700' : 'text-emerald-900'}">${r.cashDay} lei</td>
-            </tr>
-          `
-          )
-          .join('');
-
-        printReportBody.innerHTML = `
-          <div class="mb-5 border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                RAPORT ÎNCASĂRI ZILNICE — ${monthName.toUpperCase()} ${year}
-              </h2>
-              <p class="text-xs text-slate-600 mt-0.5">
-                BarberZen • Basic (35 lei) • Modern (50 lei) • Premium (75 lei) • Ultimate (100 lei)
-              </p>
-            </div>
-            <div class="text-xs text-slate-500 sm:text-right">
-              <div>Generat: <strong>${generatedAt}</strong></div>
-              <div>Zile lucrate: <strong>${totals.activeDays} / ${totalDays}</strong></div>
-            </div>
-          </div>
-
-          <!-- Summary Boxes -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-            <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
-              <div class="text-[11px] uppercase font-bold text-slate-500">Total Servicii</div>
-              <div class="text-lg font-extrabold text-slate-900">${totals.totalServices}</div>
-            </div>
-            <div class="border border-amber-300 rounded-xl p-3 bg-amber-50">
-              <div class="text-[11px] uppercase font-bold text-amber-800">Total Încasări Brut</div>
-              <div class="text-lg font-extrabold text-amber-900">${formatLei(totals.totalBrut)}</div>
-            </div>
-            <div class="border border-sky-300 rounded-xl p-3 bg-sky-50">
-              <div class="text-[11px] uppercase font-bold text-sky-800">Încasat Card (POS)</div>
-              <div class="text-lg font-extrabold text-sky-900">${formatLei(totals.totalCard)}</div>
-            </div>
-            <div class="border border-emerald-300 rounded-xl p-3 bg-emerald-50">
-              <div class="text-[11px] uppercase font-bold text-emerald-800">Total Cash (De Pus)</div>
-              <div class="text-lg font-extrabold text-emerald-900">${formatLei(totals.totalCash)}</div>
-            </div>
-          </div>
-
-          <!-- Clean Report Table -->
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse border border-slate-400 text-xs">
-              <thead>
-                <tr class="bg-slate-900 text-white">
-                  <th class="border border-slate-700 px-2 py-2 text-center">Ziua</th>
-                  <th class="border border-slate-700 px-2 py-2 text-center">Data</th>
-                  <th class="border border-slate-700 px-2 py-2 text-center">Zi Săpt.</th>
-                  <th class="border border-slate-700 px-2 py-2 text-center">Basic (35)</th>
-                  <th class="border border-slate-700 px-2 py-2 text-center">Modern (50)</th>
-                  <th class="border border-slate-700 px-2 py-2 text-center">Premium (75)</th>
-                  <th class="border border-slate-700 px-2 py-2 text-center">Ultimate (100)</th>
-                  <th class="border border-slate-700 px-2 py-2 text-right bg-amber-700">Total Zi</th>
-                  <th class="border border-slate-700 px-2 py-2 text-right bg-sky-800">Card POS</th>
-                  <th class="border border-slate-700 px-2 py-2 text-right bg-emerald-800">Rămas Cash</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-              <tfoot>
-                <tr class="bg-amber-100 font-extrabold text-slate-900 text-xs">
-                  <td colspan="3" class="border-2 border-slate-900 px-2 py-2.5 text-left">TOTAL LUNĂ (${monthName.toUpperCase()} ${year})</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.basicCount} (${totals.basicLei} lei)</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.modernCount} (${totals.modernLei} lei)</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.premiumCount} (${totals.premiumLei} lei)</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.ultimateCount} (${totals.ultimateLei} lei)</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-amber-200 text-amber-950">${formatLei(totals.totalBrut)}</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-sky-200 text-sky-950">${formatLei(totals.totalCard)}</td>
-                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-emerald-200 text-emerald-950">${formatLei(totals.totalCash)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        `;
-
-        printReportModal.classList.remove('hidden');
-        printReportModal.classList.add('flex');
-      });
-
-      closePrintModalBtn.addEventListener('click', () => {
-        printReportModal.classList.add('hidden');
-        printReportModal.classList.remove('flex');
-      });
-
-      printReportModal.addEventListener('click', (e) => {
-        if (e.target === printReportModal) {
-          printReportModal.classList.add('hidden');
-          printReportModal.classList.remove('flex');
-        }
-      });
-
-      triggerPrintBtn.addEventListener('click', () => {
-        window.print();
-      });
-
-      /**
-       * Export Full Backup JSON
-       */
-      exportJsonBtn.addEventListener('click', () => {
-        try {
-          const payload = {
-            app: 'BarberZen',
-            version: 1,
-            exportedAt: new Date().toISOString(),
-            records: state.records,
-          };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-          const dateStamp = new Date().toISOString().slice(0, 10);
-          triggerDownload(blob, `BarberZen_Backup_${dateStamp}.json`);
-          showToast('Backup-ul JSON complet a fost descărcat.', 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Eroare la exportul backup-ului JSON.', 'error');
-        }
-      });
-
-      /**
-       * Import Backup JSON
-       */
-      importJsonInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const parsed = JSON.parse(event.target.result);
-            const incomingRecords = parsed.records && typeof parsed.records === 'object' ? parsed.records : parsed;
-
-            if (typeof incomingRecords !== 'object' || incomingRecords === null) {
-              throw new Error('Format JSON invalid');
-            }
-
-            openConfirmModal(
-              'Importă Backup Date',
-              'Vrei să încarci datele din acest fișier backup? Înregistrările existente pentru lunile din fișier vor fi actualizate.',
-              () => {
-                state.records = { ...state.records, ...incomingRecords };
-                saveRecordsToStorage();
-                renderTable();
-                showToast('Datele au fost importate și salvate cu succes!', 'success');
-              }
-            );
-          } catch (err) {
-            console.error(err);
-            showToast('Fișierul selectat nu este un backup BarberZen valid.', 'error');
-          } finally {
-            importJsonInput.value = '';
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      /**
-       * Reset Selected Month
-       */
-      resetMonthBtn.addEventListener('click', () => {
-        const monthName = MONTHS_RO[state.selectedMonth];
-        const year = state.selectedYear;
-        const monthKey = getMonthKey(year, state.selectedMonth);
-
-        if (!state.records[monthKey] || Object.keys(state.records[monthKey]).length === 0) {
-          showToast(`Luna ${monthName} ${year} nu are date introduse.`, 'info');
-          return;
-        }
-
-        openConfirmModal(
-          `Resetează ${monthName} ${year}`,
-          `Ești sigur că vrei să ștergi toate încasările din luna ${monthName} ${year}? Această acțiune nu poate fi anulată decât dacă ai un backup.`,
-          () => {
-            delete state.records[monthKey];
-            saveRecordsToStorage();
-            renderTable();
-            showToast(`Datele pentru ${monthName} ${year} au fost resetate.`, 'success');
-          }
-        );
-      });
-
-      /**
-       * Helper: File Download Trigger
-       */
-      function triggerDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      /**
-       * Custom Confirmation Modal Controller (No native confirm())
-       */
-      function openConfirmModal(title, message, onConfirm) {
-        modalTitle.textContent = title;
-        modalMessage.textContent = message;
-        pendingConfirmCallback = onConfirm;
-        confirmModal.classList.remove('hidden');
-        confirmModal.classList.add('flex');
-      }
-
-      function closeConfirmModal() {
-        confirmModal.classList.add('hidden');
-        confirmModal.classList.remove('flex');
-        pendingConfirmCallback = null;
-      }
-
-      modalCancelBtn.addEventListener('click', closeConfirmModal);
-      confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) closeConfirmModal();
-      });
-      modalConfirmBtn.addEventListener('click', () => {
-        if (typeof pendingConfirmCallback === 'function') {
-          pendingConfirmCallback();
-        }
-        closeConfirmModal();
-      });
-
-      /**
-       * Custom Toast Notification (No native alert())
-       */
-      function showToast(message, type = 'info') {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-
-        const styles = {
-          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-          error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-          info: 'bg-zen-elevated/95 border-amber-500/40 text-slate-100',
-        };
-
-        toast.className = `pointer-events-auto border ${styles[type] || styles.info} backdrop-blur-md px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-0 opacity-100`;
-        toast.innerHTML = `
-          <span>${message}</span>
-          <button type="button" class="text-slate-400 hover:text-white font-bold text-base leading-none">&times;</button>
-        `;
-
-        toast.querySelector('button').addEventListener('click', () => toast.remove());
-        container.appendChild(toast);
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', '-translate-y-2');
-          setTimeout(() => toast.remove(), 300);
-        }, 3500);
-      }
-
-      // Boot Application
-      initSelectors();
-      renderTable();
-    })();
-  </script>
-</body>
-</html>
+            <tr class="${r.isWeekend ? 'bg-slate-50' : 'bg-white'} border-
