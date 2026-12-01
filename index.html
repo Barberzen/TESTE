@@ -450,11 +450,8 @@
     (function () {
       'use strict';
 
-      // =========================================================================
-      // COMPLETEAZĂ AICI DATELE DIN SUPABASE (Project Settings -> Data API / Keys)
-      // =========================================================================
-      const SUPABASE_URL = 'PUNE_AICI_PROJECT_URL';
-      const SUPABASE_ANON_KEY = 'PUNE_AICI_ANON_KEY';
+      const SUPABASE_URL = 'https://alvghtbzmsqpwxydmyzt.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_osCswmb8bjwijCxTU3orNw_mrWc0lKv';
       const TABLE_NAME = 'incasari_zilnice';
 
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -557,7 +554,8 @@
         setSyncStatus('saving');
         const mm = String(month + 1).padStart(2, '0');
         const totalDays = getDaysInMonth(year, month);
-        const startDate = `${year}-${mm}-01`; const endDate = `${year}-${mm}-${String(totalDays).padStart(2, '0')}`;
+        const startDate = `${year}-${mm}-01`;
+        const endDate = `${year}-${mm}-${String(totalDays).padStart(2, '0')}`;
         const monthKey = getMonthKey(year, month);
 
         const { data, error } = await sb
@@ -592,7 +590,52 @@
       function scheduleDaySync(year, month, day, dayData) {
         const mm = String(month + 1).padStart(2, '0');
         const dd = String(day).padStart(2, '0');
-        const isoDate = `${year}-${mm}-${dd}`;  setSyncStatus('saving'); clearTimeout(saveTimers[isoDate]);  saveTimers[isoDate] = setTimeout(async () => { const isEmpty = dayData.basic === 0 && dayData.modern === 0 && dayData.premium === 0 && dayData.ultimate === 0 && dayData.card === 0;  let error = null; if (isEmpty) { const res = await sb.from(TABLE_NAME).delete().eq('data_zi', isoDate); error = res.error; } else { const res = await sb.from(TABLE_NAME).upsert( { data_zi: isoDate, basic: dayData.basic, modern: dayData.modern, premium: dayData.premium, ultimate: dayData.ultimate, card: dayData.card, updated_at: new Date().toISOString(), }, { onConflict: 'data_zi' } ); error = res.error; }  if (error) { console.error('Eroare salvare Supabase:', error); setSyncStatus('error'); showToast('Eroare la salvare în cloud: ' + error.message, 'error'); } else { setSyncStatus('synced'); } }, 350); }  function formatLei(amount) { const rounded = Math.round((Number(amount) \vert{}\vert{} 0) * 100) / 100; return `${rounded.toLocaleString('ro-RO')} lei`;
+        const isoDate = `${year}-${mm}-${dd}`;
+
+        setSyncStatus('saving');
+        clearTimeout(saveTimers[isoDate]);
+
+        saveTimers[isoDate] = setTimeout(async () => {
+          const isEmpty =
+            dayData.basic === 0 &&
+            dayData.modern === 0 &&
+            dayData.premium === 0 &&
+            dayData.ultimate === 0 &&
+            dayData.card === 0;
+
+          let error = null;
+          if (isEmpty) {
+            const res = await sb.from(TABLE_NAME).delete().eq('data_zi', isoDate);
+            error = res.error;
+          } else {
+            const res = await sb.from(TABLE_NAME).upsert(
+              {
+                data_zi: isoDate,
+                basic: dayData.basic,
+                modern: dayData.modern,
+                premium: dayData.premium,
+                ultimate: dayData.ultimate,
+                card: dayData.card,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: 'data_zi' }
+            );
+            error = res.error;
+          }
+
+          if (error) {
+            console.error('Eroare salvare Supabase:', error);
+            setSyncStatus('error');
+            showToast('Eroare la salvare în cloud: ' + error.message, 'error');
+          } else {
+            setSyncStatus('synced');
+          }
+        }, 350);
+      }
+
+      function formatLei(amount) {
+        const rounded = Math.round((Number(amount) || 0) * 100) / 100;
+        return `${rounded.toLocaleString('ro-RO')} lei`;
       }
 
       function getMonthKey(year = state.selectedYear, month = state.selectedMonth) {
@@ -762,8 +805,10 @@
                 </div>
               </td>
 
-              ${renderStepperCell(day, 'basic', data.basic)}${renderStepperCell(day, 'modern', data.modern)}
-              ${renderStepperCell(day, 'premium', data.premium)}${renderStepperCell(day, 'ultimate', data.ultimate)}
+              ${renderStepperCell(day, 'basic', data.basic)}
+              ${renderStepperCell(day, 'modern', data.modern)}
+              ${renderStepperCell(day, 'premium', data.premium)}
+              ${renderStepperCell(day, 'ultimate', data.ultimate)}
 
               <td class="px-3 py-2.5 text-right bg-amber-500/[0.03] border-l border-zen-border">
                 <span id="row-total-${day}" class="font-extrabold text-sm sm:text-base ${
@@ -821,7 +866,7 @@
                 data-action="dec"
                 data-day="${day}"
                 data-field="${field}"
-                aria-label="Scade ${field} ziua${day}"
+                aria-label="Scade ${field} ziua ${day}"
                 class="stepper-btn w-8 h-9 rounded-xl bg-zen-elevated hover:bg-slate-700 active:scale-95 border border-zen-border text-slate-300 hover:text-white font-bold text-base flex items-center justify-center transition select-none"
               >
                 −
@@ -835,7 +880,7 @@
                 data-field="${field}"
                 value="${value > 0 ? value : ''}"
                 placeholder="0"
-                aria-label="Număr ${field} ziua${day}"
+                aria-label="Număr ${field} ziua ${day}"
                 class="service-input w-12 h-9 rounded-xl border ${activeHighlight} focus:border-amber-400 focus:ring-2 focus:ring-amber-500/25 text-center font-bold text-sm placeholder-slate-600 transition outline-none"
               />
               <button
@@ -843,7 +888,7 @@
                 data-action="inc"
                 data-day="${day}"
                 data-field="${field}"
-                aria-label="Adaugă ${field} ziua${day}"
+                aria-label="Adaugă ${field} ziua ${day}"
                 class="stepper-btn w-8 h-9 rounded-xl bg-zen-elevated hover:bg-amber-500/20 active:scale-95 border border-zen-border hover:border-amber-500/40 text-amber-400 font-bold text-base flex items-center justify-center transition select-none"
               >
                 +
@@ -857,7 +902,23 @@
         const { totalDay, cashDay } = computeDayMetrics(dayData);
 
         ['basic', 'modern', 'premium', 'ultimate'].forEach((field) => {
-          const input = daysTableBody.querySelector(`input[data-day="${day}"][data-field="${field}"]`); if (input) { const val = dayData[field]; if (document.activeElement !== input) { input.value = val > 0 ? val : ''; } if (val > 0) { input.classList.remove('border-zen-border', 'text-slate-400', 'bg-zen-bg/80'); input.classList.add('border-amber-500/40', 'text-white', 'bg-zen-elevated'); } else { input.classList.remove('border-amber-500/40', 'text-white', 'bg-zen-elevated'); input.classList.add('border-zen-border', 'text-slate-400', 'bg-zen-bg/80'); } } });  const totalEl = document.getElementById(`row-total-${day}`);
+          const input = daysTableBody.querySelector(`input[data-day="${day}"][data-field="${field}"]`);
+          if (input) {
+            const val = dayData[field];
+            if (document.activeElement !== input) {
+              input.value = val > 0 ? val : '';
+            }
+            if (val > 0) {
+              input.classList.remove('border-zen-border', 'text-slate-400', 'bg-zen-bg/80');
+              input.classList.add('border-amber-500/40', 'text-white', 'bg-zen-elevated');
+            } else {
+              input.classList.remove('border-amber-500/40', 'text-white', 'bg-zen-elevated');
+              input.classList.add('border-zen-border', 'text-slate-400', 'bg-zen-bg/80');
+            }
+          }
+        });
+
+        const totalEl = document.getElementById(`row-total-${day}`);
         if (totalEl) {
           totalEl.textContent = formatLei(totalDay);
           totalEl.className = `font-extrabold text-sm sm:text-base ${
@@ -865,15 +926,79 @@
           }`;
         }
 
-        const cashEl = document.getElementById(`row-cash-${day}`); const warnEl = document.getElementById(`row-cash-warn-${day}`);
+        const cashEl = document.getElementById(`row-cash-${day}`);
+        const warnEl = document.getElementById(`row-cash-warn-${day}`);
         if (cashEl) {
           cashEl.textContent = formatLei(cashDay);
-          cashEl.className = `font-extrabold text-sm sm:text-base ${ cashDay < 0 ? 'text-rose-400' : cashDay > 0 ? 'text-emerald-400' : 'text-slate-500' }`; } if (warnEl) { if (cashDay < 0) warnEl.classList.remove('hidden'); else warnEl.classList.add('hidden'); } }  function recalculateTotals() { const year = state.selectedYear; const month = state.selectedMonth; const monthKey = getMonthKey(year, month); const totalDays = getDaysInMonth(year, month);  let sumBasic = 0, sumModern = 0, sumPremium = 0, sumUltimate = 0, sumCard = 0, activeDays = 0;  for (let day = 1; day <= totalDays; day++) { const d = getDayData(monthKey, day); sumBasic += d.basic; sumModern += d.modern; sumPremium += d.premium; sumUltimate += d.ultimate; sumCard += d.card;  if (d.basic > 0 \vert{}\vert{} d.modern > 0 \vert{}\vert{} d.premium > 0 \vert{}\vert{} d.ultimate > 0 \vert{}\vert{} d.card > 0) { activeDays++; } }  const totalBasicLei = sumBasic * PRICES.basic; const totalModernLei = sumModern * PRICES.modern; const totalPremiumLei = sumPremium * PRICES.premium; const totalUltimateLei = sumUltimate * PRICES.ultimate;  const grandTotalBrut = totalBasicLei + totalModernLei + totalPremiumLei + totalUltimateLei; const grandTotalCash = grandTotalBrut - sumCard; const totalServiceCount = sumBasic + sumModern + sumPremium + sumUltimate;  footBasicCount.textContent = sumBasic; footBasicSum.textContent = formatLei(totalBasicLei); footModernCount.textContent = sumModern; footModernSum.textContent = formatLei(totalModernLei); footPremiumCount.textContent = sumPremium; footPremiumSum.textContent = formatLei(totalPremiumLei); footUltimateCount.textContent = sumUltimate; footUltimateSum.textContent = formatLei(totalUltimateLei);  footTotalBrut.textContent = formatLei(grandTotalBrut); footTotalCard.textContent = formatLei(sumCard); footTotalCash.textContent = formatLei(grandTotalCash); footGrandTotal.textContent = formatLei(grandTotalBrut);  kpiTotalMonth.textContent = formatLei(grandTotalBrut); kpiTotalServices.textContent = `${totalServiceCount} ${totalServiceCount === 1 ? 'serviciu efectuat' : 'servicii efectuate'}`;  kpiTotalCard.textContent = formatLei(sumCard); const cardPct = grandTotalBrut > 0 ? Math.round((sumCard / grandTotalBrut) * 100) : 0; kpiCardPercent.textContent = `${cardPct}% din totalul lunii`;
+          cashEl.className = `font-extrabold text-sm sm:text-base ${
+            cashDay < 0 ? 'text-rose-400' : cashDay > 0 ? 'text-emerald-400' : 'text-slate-500'
+          }`;
+        }
+        if (warnEl) {
+          if (cashDay < 0) warnEl.classList.remove('hidden');
+          else warnEl.classList.add('hidden');
+        }
+      }
+
+      function recalculateTotals() {
+        const year = state.selectedYear;
+        const month = state.selectedMonth;
+        const monthKey = getMonthKey(year, month);
+        const totalDays = getDaysInMonth(year, month);
+
+        let sumBasic = 0, sumModern = 0, sumPremium = 0, sumUltimate = 0, sumCard = 0, activeDays = 0;
+
+        for (let day = 1; day <= totalDays; day++) {
+          const d = getDayData(monthKey, day);
+          sumBasic += d.basic;
+          sumModern += d.modern;
+          sumPremium += d.premium;
+          sumUltimate += d.ultimate;
+          sumCard += d.card;
+
+          if (d.basic > 0 || d.modern > 0 || d.premium > 0 || d.ultimate > 0 || d.card > 0) {
+            activeDays++;
+          }
+        }
+
+        const totalBasicLei = sumBasic * PRICES.basic;
+        const totalModernLei = sumModern * PRICES.modern;
+        const totalPremiumLei = sumPremium * PRICES.premium;
+        const totalUltimateLei = sumUltimate * PRICES.ultimate;
+
+        const grandTotalBrut = totalBasicLei + totalModernLei + totalPremiumLei + totalUltimateLei;
+        const grandTotalCash = grandTotalBrut - sumCard;
+        const totalServiceCount = sumBasic + sumModern + sumPremium + sumUltimate;
+
+        footBasicCount.textContent = sumBasic;
+        footBasicSum.textContent = formatLei(totalBasicLei);
+        footModernCount.textContent = sumModern;
+        footModernSum.textContent = formatLei(totalModernLei);
+        footPremiumCount.textContent = sumPremium;
+        footPremiumSum.textContent = formatLei(totalPremiumLei);
+        footUltimateCount.textContent = sumUltimate;
+        footUltimateSum.textContent = formatLei(totalUltimateLei);
+
+        footTotalBrut.textContent = formatLei(grandTotalBrut);
+        footTotalCard.textContent = formatLei(sumCard);
+        footTotalCash.textContent = formatLei(grandTotalCash);
+        footGrandTotal.textContent = formatLei(grandTotalBrut);
+
+        kpiTotalMonth.textContent = formatLei(grandTotalBrut);
+        kpiTotalServices.textContent = `${totalServiceCount} ${totalServiceCount === 1 ? 'serviciu efectuat' : 'servicii efectuate'}`;
+
+        kpiTotalCard.textContent = formatLei(sumCard);
+        const cardPct = grandTotalBrut > 0 ? Math.round((sumCard / grandTotalBrut) * 100) : 0;
+        kpiCardPercent.textContent = `${cardPct}% din totalul lunii`;
 
         kpiTotalCash.textContent = formatLei(grandTotalCash);
-        kpiTotalCash.className = `text-2xl sm:text-3xl font-extrabold tracking-tight ${ grandTotalCash < 0 ? 'text-rose-400' : 'text-emerald-400' }`; const cashPct = grandTotalBrut > 0 ? Math.max(0, Math.round((grandTotalCash / grandTotalBrut) * 100)) : 0; kpiCashPercent.textContent = `${cashPct}% numerar net`;
+        kpiTotalCash.className = `text-2xl sm:text-3xl font-extrabold tracking-tight ${
+          grandTotalCash < 0 ? 'text-rose-400' : 'text-emerald-400'
+        }`;
+        const cashPct = grandTotalBrut > 0 ? Math.max(0, Math.round((grandTotalCash / grandTotalBrut) * 100)) : 0;
+        kpiCashPercent.textContent = `${cashPct}% numerar net`;
 
-        kpiDaysBadge.textContent = `${activeDays} /${totalDays} zile`;
+        kpiDaysBadge.textContent = `${activeDays} / ${totalDays} zile`;
         const avgPerDay = activeDays > 0 ? Math.round(grandTotalBrut / activeDays) : 0;
         kpiDailyAvg.textContent = formatLei(avgPerDay);
       }
@@ -944,7 +1069,29 @@
         state.selectedMonth = today.getMonth();
         syncSelectorsWithState();
         loadMonthFromSupabase();
-        showToast(`Ai revenit la ${MONTHS_RO[state.selectedMonth]} ${state.selectedYear}.`, 'info'); });  function buildMonthlyReportData() { const year = state.selectedYear; const month = state.selectedMonth; const monthName = MONTHS_RO[month]; const monthKey = getMonthKey(year, month); const totalDays = getDaysInMonth(year, month); const mm = String(month + 1).padStart(2, '0');  const rows = []; const totals = { basicCount: 0, basicLei: 0, modernCount: 0, modernLei: 0, premiumCount: 0, premiumLei: 0, ultimateCount: 0, ultimateLei: 0, totalServices: 0, totalBrut: 0, totalCard: 0, totalCash: 0, activeDays: 0, };  for (let day = 1; day <= totalDays; day++) { const dd = String(day).padStart(2, '0'); const dateStr = `${dd}.${mm}.${year}`;
+        showToast(`Ai revenit la ${MONTHS_RO[state.selectedMonth]} ${state.selectedYear}.`, 'info');
+      });
+
+      function buildMonthlyReportData() {
+        const year = state.selectedYear;
+        const month = state.selectedMonth;
+        const monthName = MONTHS_RO[month];
+        const monthKey = getMonthKey(year, month);
+        const totalDays = getDaysInMonth(year, month);
+        const mm = String(month + 1).padStart(2, '0');
+
+        const rows = [];
+        const totals = {
+          basicCount: 0, basicLei: 0,
+          modernCount: 0, modernLei: 0,
+          premiumCount: 0, premiumLei: 0,
+          ultimateCount: 0, ultimateLei: 0,
+          totalServices: 0, totalBrut: 0, totalCard: 0, totalCash: 0, activeDays: 0,
+        };
+
+        for (let day = 1; day <= totalDays; day++) {
+          const dd = String(day).padStart(2, '0');
+          const dateStr = `${dd}.${mm}.${year}`;
           const weekdayIdx = new Date(year, month, day).getDay();
           const weekday = WEEKDAYS_SHORT_RO[weekdayIdx];
           const isWeekend = weekdayIdx === 0 || weekdayIdx === 6;
@@ -1026,7 +1173,7 @@
               <table>
                 <tr>
                   <td colspan="14" style="font-size:16pt; font-weight:bold; background-color:#0f172a; color:#fbbf24; padding:12px 10px; border:1px solid #0f172a;">
-                    RAPORT ÎNCASĂRI ZILNICE - ${monthName.toUpperCase()}${year} (BarberZen)
+                    RAPORT ÎNCASĂRI ZILNICE - ${monthName.toUpperCase()} ${year} (BarberZen)
                   </td>
                 </tr>
                 <tr>
@@ -1055,7 +1202,7 @@
                 <tbody>${tableRowsHtml}</tbody>
                 <tfoot>
                   <tr style="background-color:#fef3c7; font-weight:bold;">
-                    <td colspan="3" style="border:2px solid #0f172a; padding:9px 8px;">TOTAL LUNĂ (${monthName.toUpperCase()}${year})</td>
+                    <td colspan="3" style="border:2px solid #0f172a; padding:9px 8px;">TOTAL LUNĂ (${monthName.toUpperCase()} ${year})</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.basicCount}</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:right;">${totals.basicLei}</td>
                     <td style="border:2px solid #0f172a; padding:9px 8px; text-align:center;">${totals.modernCount}</td>
@@ -1076,7 +1223,7 @@
 
           const blob = new Blob(['\uFEFF' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
           triggerDownload(blob, `Raport_Incasari_${monthName}_${year}.xls`);
-          showToast(`Raportul Excel (.xls) pentru ${monthName}${year} a fost descărcat!`, 'success');
+          showToast(`Raportul Excel (.xls) pentru ${monthName} ${year} a fost descărcat!`, 'success');
         } catch (err) {
           console.error(err);
           showToast('Eroare la generarea fișierului Excel.', 'error');
@@ -1109,7 +1256,7 @@
 
           const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
           triggerDownload(blob, `BarberZen_${monthName}_${year}_RO.csv`);
-          showToast(`Fișierul CSV pentru ${monthName}${year} a fost descărcat.`, 'success');
+          showToast(`Fișierul CSV pentru ${monthName} ${year} a fost descărcat.`, 'success');
         } catch (err) {
           console.error(err);
           showToast('Eroare la generarea fișierului CSV.', 'error');
@@ -1123,4 +1270,341 @@
         const rowsHtml = rows
           .map(
             (r) => `
-            <tr class="${r.isWeekend ? 'bg-slate-50' : 'bg-white'} border-
+            <tr class="${r.isWeekend ? 'bg-slate-50' : 'bg-white'} border-b border-slate-300 text-xs">
+              <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${r.day}</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.dateStr}</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center ${r.isWeekend ? 'text-amber-700 font-semibold' : 'text-slate-600'}">${r.weekday}</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.basicCount} <span class="text-slate-400">(${r.basicLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.modernCount} <span class="text-slate-400">(${r.modernLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.premiumCount} <span class="text-slate-400">(${r.premiumLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-center">${r.ultimateCount} <span class="text-slate-400">(${r.ultimateLei})</span></td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold bg-amber-50 text-amber-900">${r.totalDay} lei</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-semibold bg-sky-50 text-sky-900">${r.card} lei</td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold bg-emerald-50 ${r.cashDay < 0 ? 'text-rose-700' : 'text-emerald-900'}">${r.cashDay} lei</td>
+            </tr>
+          `
+          )
+          .join('');
+
+        printReportBody.innerHTML = `
+          <div class="mb-5 border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                RAPORT ÎNCASĂRI ZILNICE — ${monthName.toUpperCase()} ${year}
+              </h2>
+              <p class="text-xs text-slate-600 mt-0.5">
+                BarberZen • Basic (35 lei) • Modern (50 lei) • Premium (75 lei) • Ultimate (100 lei)
+              </p>
+            </div>
+            <div class="text-xs text-slate-500 sm:text-right">
+              <div>Generat: <strong>${generatedAt}</strong></div>
+              <div>Zile lucrate: <strong>${totals.activeDays} / ${totalDays}</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
+              <div class="text-[11px] uppercase font-bold text-slate-500">Total Servicii</div>
+              <div class="text-lg font-extrabold text-slate-900">${totals.totalServices}</div>
+            </div>
+            <div class="border border-amber-300 rounded-xl p-3 bg-amber-50">
+              <div class="text-[11px] uppercase font-bold text-amber-800">Total Încasări Brut</div>
+              <div class="text-lg font-extrabold text-amber-900">${formatLei(totals.totalBrut)}</div>
+            </div>
+            <div class="border border-sky-300 rounded-xl p-3 bg-sky-50">
+              <div class="text-[11px] uppercase font-bold text-sky-800">Încasat Card (POS)</div>
+              <div class="text-lg font-extrabold text-sky-900">${formatLei(totals.totalCard)}</div>
+            </div>
+            <div class="border border-emerald-300 rounded-xl p-3 bg-emerald-50">
+              <div class="text-[11px] uppercase font-bold text-emerald-800">Total Cash (De Pus)</div>
+              <div class="text-lg font-extrabold text-emerald-900">${formatLei(totals.totalCash)}</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-400 text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="border border-slate-700 px-2 py-2 text-center">Ziua</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Data</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Zi Săpt.</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Basic (35)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Modern (50)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Premium (75)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-center">Ultimate (100)</th>
+                  <th class="border border-slate-700 px-2 py-2 text-right bg-amber-700">Total Zi</th>
+                  <th class="border border-slate-700 px-2 py-2 text-right bg-sky-800">Card POS</th>
+                  <th class="border border-slate-700 px-2 py-2 text-right bg-emerald-800">Rămas Cash</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr class="bg-amber-100 font-extrabold text-slate-900 text-xs">
+                  <td colspan="3" class="border-2 border-slate-900 px-2 py-2.5 text-left">TOTAL LUNĂ (${monthName.toUpperCase()} ${year})</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.basicCount} (${totals.basicLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.modernCount} (${totals.modernLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.premiumCount} (${totals.premiumLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-center">${totals.ultimateCount} (${totals.ultimateLei} lei)</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-amber-200 text-amber-950">${formatLei(totals.totalBrut)}</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-sky-200 text-sky-950">${formatLei(totals.totalCard)}</td>
+                  <td class="border-2 border-slate-900 px-2 py-2.5 text-right bg-emerald-200 text-emerald-950">${formatLei(totals.totalCash)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+
+        printReportModal.classList.remove('hidden');
+        printReportModal.classList.add('flex');
+      });
+
+      closePrintModalBtn.addEventListener('click', () => {
+        printReportModal.classList.add('hidden');
+        printReportModal.classList.remove('flex');
+      });
+
+      printReportModal.addEventListener('click', (e) => {
+        if (e.target === printReportModal) {
+          printReportModal.classList.add('hidden');
+          printReportModal.classList.remove('flex');
+        }
+      });
+
+      triggerPrintBtn.addEventListener('click', () => window.print());
+
+      exportJsonBtn.addEventListener('click', async () => {
+        try {
+          const { data, error } = await sb.from(TABLE_NAME).select('*').order('data_zi', { ascending: true });
+          if (error) throw error;
+
+          const allRecords = {};
+          (data || []).forEach((row) => {
+            const [y, m, d] = row.data_zi.split('-');
+            const mKey = `${y}-${m}`;
+            if (!allRecords[mKey]) allRecords[mKey] = {};
+            allRecords[mKey][String(parseInt(d, 10))] = {
+              basic: Number(row.basic) || 0,
+              modern: Number(row.modern) || 0,
+              premium: Number(row.premium) || 0,
+              ultimate: Number(row.ultimate) || 0,
+              card: Number(row.card) || 0,
+            };
+          });
+
+          const payload = {
+            app: 'BarberZen',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            records: allRecords,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const dateStamp = new Date().toISOString().slice(0, 10);
+          triggerDownload(blob, `BarberZen_Backup_${dateStamp}.json`);
+          showToast('Backup-ul JSON complet din cloud a fost descărcat.', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Eroare la exportul backup-ului JSON.', 'error');
+        }
+      });
+
+      importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            const incomingRecords = parsed.records && typeof parsed.records === 'object' ? parsed.records : parsed;
+            if (typeof incomingRecords !== 'object' || incomingRecords === null) {
+              throw new Error('Format JSON invalid');
+            }
+
+            openConfirmModal(
+              'Importă Backup în Supabase',
+              'Vrei să încarci datele din acest fișier backup în baza de date Supabase?',
+              async () => {
+                setSyncStatus('saving');
+                const rowsToUpsert = [];
+                Object.entries(incomingRecords).forEach(([mKey, daysObj]) => {
+                  if (!daysObj || typeof daysObj !== 'object') return;
+                  Object.entries(daysObj).forEach(([dayStr, val]) => {
+                    const dd = String(parseInt(dayStr, 10)).padStart(2, '0');
+                    const isoDate = `${mKey}-${dd}`;
+                    rowsToUpsert.push({
+                      data_zi: isoDate,
+                      basic: Math.max(0, parseInt(val.basic, 10) || 0),
+                      modern: Math.max(0, parseInt(val.modern, 10) || 0),
+                      premium: Math.max(0, parseInt(val.premium, 10) || 0),
+                      ultimate: Math.max(0, parseInt(val.ultimate, 10) || 0),
+                      card: Math.max(0, parseFloat(val.card) || 0),
+                      updated_at: new Date().toISOString(),
+                    });
+                  });
+                });
+
+                if (rowsToUpsert.length > 0) {
+                  const { error } = await sb.from(TABLE_NAME).upsert(rowsToUpsert, { onConflict: 'data_zi' });
+                  if (error) {
+                    setSyncStatus('error');
+                    showToast('Eroare la import în Supabase: ' + error.message, 'error');
+                    return;
+                  }
+                }
+
+                await loadMonthFromSupabase();
+                showToast('Datele au fost importate în Supabase cu succes!', 'success');
+              }
+            );
+          } catch (err) {
+            console.error(err);
+            showToast('Fișierul selectat nu este un backup BarberZen valid.', 'error');
+          } finally {
+            importJsonInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      resetMonthBtn.addEventListener('click', () => {
+        const monthName = MONTHS_RO[state.selectedMonth];
+        const year = state.selectedYear;
+        const monthKey = getMonthKey(year, state.selectedMonth);
+
+        if (!state.records[monthKey] || Object.keys(state.records[monthKey]).length === 0) {
+          showToast(`Luna ${monthName} ${year} nu are date introduse.`, 'info');
+          return;
+        }
+
+        openConfirmModal(
+          `Resetează ${monthName} ${year}`,
+          `Ești sigur că vrei să ștergi toate încasările din luna ${monthName} ${year} din Supabase?`,
+          async () => {
+            setSyncStatus('saving');
+            const mm = String(state.selectedMonth + 1).padStart(2, '0');
+            const totalDays = getDaysInMonth(year, state.selectedMonth);
+            const startDate = `${year}-${mm}-01`;
+            const endDate = `${year}-${mm}-${String(totalDays).padStart(2, '0')}`;
+
+            const { error } = await sb
+              .from(TABLE_NAME)
+              .delete()
+              .gte('data_zi', startDate)
+              .lte('data_zi', endDate);
+
+            if (error) {
+              setSyncStatus('error');
+              showToast('Eroare la ștergere: ' + error.message, 'error');
+              return;
+            }
+
+            delete state.records[monthKey];
+            setSyncStatus('synced');
+            renderTable();
+            showToast(`Datele pentru ${monthName} ${year} au fost șterse.`, 'success');
+          }
+        );
+      });
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        modalTitle.textContent = title;
+        modalMessage.textContent = message;
+        pendingConfirmCallback = onConfirm;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      modalCancelBtn.addEventListener('click', closeConfirmModal);
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+      modalConfirmBtn.addEventListener('click', () => {
+        if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+        closeConfirmModal();
+      });
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const styles = {
+          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+          error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+          info: 'bg-zen-elevated/95 border-amber-500/40 text-slate-100',
+        };
+        toast.className = `pointer-events-auto border ${styles[type] || styles.info} backdrop-blur-md px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-0 opacity-100`;
+        toast.innerHTML = `
+          <span>${message}</span>
+          <button type="button" class="text-slate-400 hover:text-white font-bold text-base leading-none">&times;</button>
+        `;
+        toast.querySelector('button').addEventListener('click', () => toast.remove());
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      // =========================================================================
+      // AUTHENTICATION FLOW
+      // =========================================================================
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = 'Se verifică...';
+
+        const { error } = await sb.auth.signInWithPassword({
+          email: loginEmail.value.trim(),
+          password: loginPassword.value,
+        });
+
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = 'Intră în evidență';
+
+        if (error) {
+          showToast('Autentificare eșuată: ' + error.message, 'error');
+        } else {
+          loginPassword.value = '';
+          showToast('Te-ai conectat cu succes!', 'success');
+        }
+      });
+
+      logoutBtn.addEventListener('click', async () => {
+        await sb.auth.signOut();
+        state.records = {};
+        renderTable();
+        showToast('Te-ai deconectat.', 'info');
+      });
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        if (session) {
+          authScreen.classList.add('hidden');
+          loadMonthFromSupabase();
+        } else {
+          authScreen.classList.remove('hidden');
+        }
+      });
+
+      // Boot
+      initSelectors();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
